@@ -8,7 +8,7 @@ import { RunLogStore } from '../stores/run-log.store';
 import { SessionStore } from '../stores/session.store';
 import { estimateTokens } from '../../utils/token.utils';
 import { LlmApiService } from './llm-api.service';
-import { MessageBuilderService } from './message-builder.service';
+import { MessageBuilderService, textOf } from './message-builder.service';
 import { StreamChunk } from './stream-parser.service';
 import { StreamReaderService } from './stream-reader.service';
 import { ToastService } from './toast.service';
@@ -16,6 +16,7 @@ import { ToastService } from './toast.service';
 export interface RunOptions {
     existingMessageId?: string;
     excludeMessageId?: string;
+    images?: string[];
 }
 
 /** Ejecuta UNA request de una sesión: arma mensajes, llama, streamea, mide y registra. */
@@ -68,8 +69,8 @@ export class SessionRunnerService {
         }
 
         const history = this.historyForRequest(session.messages, options);
-        const apiMessages = this.builder.build(userContent, session, config, history);
-        const estimatedInput = estimateTokens(apiMessages.map(message => message.content).join(' '));
+        const apiMessages = this.builder.build(userContent, session, config, history, options.images);
+        const estimatedInput = estimateTokens(apiMessages.map(message => textOf(message.content)).join(' '));
 
         const started = performance.now();
         let ttft = 0;
@@ -111,7 +112,8 @@ export class SessionRunnerService {
                         ...(message.metrics ?? {}),
                         ttft: message.metrics?.ttft || Math.round(ttft),
                         tokensIn: usage.tokensIn ?? message.metrics?.tokensIn,
-                        tokensOut: usage.tokensOut ?? message.metrics?.tokensOut
+                        tokensOut: usage.tokensOut ?? message.metrics?.tokensOut,
+                        tokensCached: usage.tokensCached ?? message.metrics?.tokensCached
                     }
                 }));
             }
@@ -144,7 +146,8 @@ export class SessionRunnerService {
                 ...(message.metrics ?? {}),
                 ttft: message.metrics?.ttft || Math.round(ttft),
                 tokensIn: usage.tokensIn ?? message.metrics?.tokensIn,
-                tokensOut: usage.tokensOut ?? message.metrics?.tokensOut
+                tokensOut: usage.tokensOut ?? message.metrics?.tokensOut,
+                tokensCached: usage.tokensCached ?? message.metrics?.tokensCached
             }
         }));
     }

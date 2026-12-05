@@ -89,7 +89,11 @@ export class SettingsConnectionComponent {
     }
 
     onProviderChange(providerId: string): void {
-        this.sessionStore.updateSession(this.sessionId(), { providerId, model: '', tokenLimitOverride: undefined });
+        this.sessionStore.updateSession(this.sessionId(), {
+            providerId,
+            model: this.registry.cheapest(providerId)?.id ?? '',
+            tokenLimitOverride: undefined
+        });
         this.forceManualModel.set(false);
     }
 

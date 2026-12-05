@@ -16,6 +16,10 @@
         </div>
 
         <div class="ml-auto flex items-center gap-2">
+            <input #importInput type="file" accept="application/json,.json" hidden (change)="import($event)">
+            <button type="button" class="btn" (click)="importInput.click()" [disabled]="orchestrator.isLoading()" aria-label="Importar conversación">
+                <svg lucideUpload class="w-3.5 h-3.5"></svg><span class="hidden sm:inline">Importar</span>
+            </button>
             <div class="relative">
                 <button type="button" class="btn" (click)="exportOpen.set(!exportOpen())" [attr.aria-expanded]="exportOpen()" aria-haspopup="menu">
                     <svg lucideDownload class="w-3.5 h-3.5"></svg><span class="hidden sm:inline">Exportar</span>

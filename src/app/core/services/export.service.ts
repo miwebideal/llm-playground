@@ -142,6 +142,7 @@ export class ExportService {
                 if (message.error) {
                     markdown += `> **Error (${message.error.type}):** ${message.error.message}\n\n`;
                 }
+                if (message.imageCount) markdown += `_[${message.imageCount} imagen(es) adjunta(s)]_\n\n`;
                 if (message.content) markdown += `${message.content}\n\n`;
             });
             markdown += `---\n\n`;

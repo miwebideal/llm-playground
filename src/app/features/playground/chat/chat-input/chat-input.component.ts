@@ -12,15 +12,16 @@ import { ProviderStore } from '../../../../core/stores/provider.store';
 import { SessionStore } from '../../../../core/stores/session.store';
 import { activeSessions } from '../../../../core/state/session.selectors';
 import { estimateContextTokens, estimateTokens } from '../../../../utils/token.utils';
+import { MAX_IMAGES, toImageDataUrl } from '../../../../utils/image.utils';
 import { SessionBarComponent } from '../../session-bar/session-bar.component';
 
-import { LucideEraser, LucideRotateCcw, LucideSquare, LucideX, LucideArrowUp, LucideZap, LucideMaximize, LucideMinimize } from '@lucide/angular';
+import { LucideEraser, LucideRotateCcw, LucideSquare, LucideX, LucideArrowUp, LucideZap, LucideMaximize, LucideMinimize, LucideImagePlus } from '@lucide/angular';
 
 @Component({
     selector: 'app-chat-input',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TextareaAutosizeDirective, SessionBarComponent, LucideEraser, LucideRotateCcw, LucideSquare,
-        LucideX, LucideArrowUp, LucideZap, LucideMaximize, LucideMinimize],
+        LucideX, LucideArrowUp, LucideZap, LucideMaximize, LucideMinimize, LucideImagePlus],
     templateUrl: './chat-input.component.html'
 })
 export class ChatInputComponent {
@@ -36,6 +37,7 @@ export class ChatInputComponent {
     private autosize = viewChild(TextareaAutosizeDirective);
 
     readonly userInput = this.draft.text;
+    readonly images = this.draft.images;
     readonly showPromptsModal = signal(false);
     readonly isExpanded = signal(false);
 
@@ -79,6 +81,38 @@ export class ChatInputComponent {
         });
     }
 
+    onFiles(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        void this.attach(Array.from(input.files ?? []));
+        input.value = ''; // permite volver a elegir el mismo archivo
+    }
+
+    onPaste(event: ClipboardEvent): void {
+        const files = Array.from(event.clipboardData?.files ?? []).filter(file => file.type.startsWith('image/'));
+        if (!files.length) return;
+        event.preventDefault();
+        void this.attach(files);
+    }
+
+    removeImage(index: number): void {
+        this.images.update(list => list.filter((_, i) => i !== index));
+    }
+
+    private async attach(files: File[]): Promise<void> {
+        for (const file of files) {
+            if (this.images().length >= MAX_IMAGES) {
+                this.toast.warning(`Hasta ${MAX_IMAGES} imágenes por mensaje.`);
+                return;
+            }
+            try {
+                const url = await toImageDataUrl(file);
+                this.images.update(list => [...list, url]);
+            } catch {
+                this.toast.error(`No se pudo leer ${file.name}.`);
+            }
+        }
+    }
+
     onInput(event: Event): void {
         const value = (event.target as HTMLTextAreaElement).value;
         this.draft.set(value);
@@ -104,11 +138,18 @@ export class ChatInputComponent {
             return;
         }
 
+        const images = this.images();
+        const blocker = images.length ? this.orchestrator.imageBlocker() : null;
+        if (blocker) {
+            this.toast.warning(blocker); // el borrador queda intacto
+            return;
+        }
+
         this.draft.clear();
         this.isExpanded.set(false);
         this.autosize()?.reset();
 
-        await this.orchestrator.sendMessage(text);
+        await this.orchestrator.sendMessage(text, images);
     }
 
     onKeydown(event: KeyboardEvent): void {

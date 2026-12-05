@@ -9,7 +9,7 @@ import {
     ModelStatus,
     TokenLimitPolicy
 } from '../models';
-import { MODEL_CATALOG } from '../../constants/model-catalog.constants';
+import { MODEL_CATALOG, RETIRED_MODELS } from '../../constants/model-catalog.constants';
 import { StorageService, STORAGE_KEYS } from '../services/storage.service';
 
 export interface RemoteModelList {
@@ -119,6 +119,35 @@ export class ModelRegistryService {
                 ? { ...capabilities, tokenLimit: session.tokenLimitOverride }
                 : capabilities
         };
+    }
+
+    /** Por qué un modelo elegido ya no sirve (y con cuál seguir), o null si está vigente. */
+    retirement(providerId: string, modelId: string): { note: string; replacement?: ModelDefinition } | null {
+        const retired = RETIRED_MODELS.find(m => m.providerId === providerId && m.id === modelId);
+        if (retired) {
+            return {
+                note: retired.note ?? 'El proveedor lo dio de baja.',
+                replacement: this.find(providerId, retired.replacement)
+            };
+        }
+        const remote = this.remote()[providerId];
+        if (remote && this.find(providerId, modelId) && !remote.ids.includes(modelId)) {
+            return { note: 'No figura en la lista actual del proveedor.', replacement: this.cheapest(providerId) };
+        }
+        return null;
+    }
+
+    /** El más barato vigente del proveedor, según entrada + salida. */
+    cheapest(providerId: string): ModelDefinition | undefined {
+        const total = (model: ModelDefinition) => model.pricing!.input + model.pricing!.output;
+        return this.list(providerId)
+            .filter(model => model.pricing && !model.legacy)
+            .sort((a, b) => total(a) - total(b))[0];
+    }
+
+    /** Un ID fuera del catálogo se deja pasar: decide el proveedor. */
+    acceptsImages(providerId: string, modelId: string): boolean {
+        return this.find(providerId, modelId)?.capabilities.vision ?? true;
     }
 
     capabilities(session: Pick<ChatSession, 'providerId' | 'model' | 'tokenLimitOverride'>): ModelCapabilities {

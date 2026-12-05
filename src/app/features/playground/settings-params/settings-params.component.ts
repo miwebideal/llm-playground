@@ -2,7 +2,7 @@
 
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { LucideRotateCcw } from '@lucide/angular';
-import { ChatSession, DEFAULT_SESSION_SETTINGS } from '../../../core/models';
+import { ChatSession, DEFAULT_SESSION_SETTINGS, ReasoningEffort } from '../../../core/models';
 import { ModelRegistryService } from '../../../core/registry/model-registry.service';
 import { ConfigStore } from '../../../core/stores/config.store';
 import { SessionStore } from '../../../core/stores/session.store';
@@ -10,7 +10,7 @@ import { UiStore } from '../../../core/stores/ui.store';
 import { ToastService } from '../../../core/services/toast.service';
 import { ToggleComponent } from '../../../components/toggle/toggle.component';
 
-type ParamKey = 'useParams' | 'temperature' | 'topP' | 'maxTokens' | 'jsonMode' | 'systemPrompt';
+type ParamKey = 'useParams' | 'temperature' | 'topP' | 'maxTokens' | 'jsonMode' | 'systemPrompt' | 'reasoningEffort';
 
 @Component({
     selector: 'app-settings-params',
@@ -58,6 +58,10 @@ export class SettingsParamsComponent {
     onNumber(key: 'temperature' | 'topP' | 'maxTokens', event: Event): void {
         const value = (event.target as HTMLInputElement).valueAsNumber;
         if (Number.isFinite(value)) this.update(key, value);
+    }
+
+    onEffort(event: Event): void {
+        this.update('reasoningEffort', (event.target as HTMLSelectElement).value as ReasoningEffort);
     }
 
     onSystemPrompt(event: Event): void {

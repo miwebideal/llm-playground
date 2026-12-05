@@ -3,8 +3,12 @@
 
 export interface ApiMessage {
     role: 'system' | 'user' | 'assistant';
-    content: string;
+    content: string | ApiContentPart[];
 }
+
+export type ApiContentPart =
+    | { type: 'text'; text: string }
+    | { type: 'image_url'; image_url: { url: string } };
 
 export interface ApiPayload {
     model: string;
@@ -14,6 +18,9 @@ export interface ApiPayload {
     max_tokens?: number;
     max_completion_tokens?: number;
     response_format?: { type: string };
+    reasoning_effort?: string;
+    /** Formato propio de OpenRouter. */
+    reasoning?: { effort: string };
     stream: boolean;
     stream_options?: { include_usage: boolean };
 }
@@ -22,6 +29,10 @@ export interface ApiUsage {
     prompt_tokens?: number;
     completion_tokens?: number;
     total_tokens?: number;
+    /** Cada proveedor informa la caché con un nombre distinto. */
+    prompt_tokens_details?: { cached_tokens?: number } | null;
+    prompt_cache_hit_tokens?: number;
+    cached_tokens?: number;
 }
 
 export interface ApiChoice {

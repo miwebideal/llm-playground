@@ -16,6 +16,8 @@ export interface MessageMetrics {
     totalTime?: number;
     tokensIn?: number;
     tokensOut?: number;
+    /** Parte de tokensIn que el proveedor informó como servida desde caché. */
+    tokensCached?: number;
     estimated?: boolean;
 }
 
@@ -24,6 +26,9 @@ export interface Message {
     role: 'user' | 'assistant';
     content: string;
     reasoning?: string;
+    /** Data URLs. Viven en memoria y en la exportación JSON; no se guardan en localStorage. */
+    images?: string[];
+    imageCount?: number;
     timestamp: Date;
     model?: string;
     provider?: string;

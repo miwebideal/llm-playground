@@ -25,7 +25,9 @@ export class ConfigStore {
         const merged = { ...DEFAULT_CONFIG, ...(saved ?? {}) };
         this._state.set({
             includeHistory: merged.includeHistory,
-            streamMode: merged.streamMode,
+            // Antes el streaming venía apagado: se prende una vez para quien ya tenía preferencias.
+            streamMode: saved && (saved.schema ?? 1) < 2 ? true : merged.streamMode,
+            schema: DEFAULT_CONFIG.schema,
             isCompareMode: merged.isCompareMode,
             includeReasoningExport: merged.includeReasoningExport,
             activeSessionId: merged.activeSessionId,

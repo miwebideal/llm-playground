@@ -43,7 +43,9 @@ export class MetricsService {
         if (metrics?.tokensIn == null || metrics.tokensOut == null || !providerId || !model) return null;
         const pricing = this.registry.pricing(providerId, model);
         if (!pricing) return null;
-        return (metrics.tokensIn / 1_000_000) * pricing.input
+        const cached = Math.min(metrics.tokensCached ?? 0, metrics.tokensIn);
+        return ((metrics.tokensIn - cached) / 1_000_000) * pricing.input
+            + (cached / 1_000_000) * (pricing.cachedInput ?? pricing.input)
             + (metrics.tokensOut / 1_000_000) * pricing.output;
     }
 
