@@ -4,13 +4,31 @@
 
     <app-session-bar></app-session-bar>
 
-    <textarea appAutosize [expanded]="isExpanded()" [value]="userInput()" (input)="onInput($event)"
+    @if (images().length) {
+    <div class="flex flex-wrap gap-2 px-4 pt-3">
+        @for (url of images(); track $index) {
+        <span class="relative">
+            <img [src]="url" alt="Adjunto" class="h-16 w-16 object-cover rounded-lg border border-border-base">
+            <button type="button" (click)="removeImage($index)" aria-label="Quitar imagen"
+                class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-primary text-text-inverse flex items-center justify-center cursor-pointer">
+                <svg lucideX class="w-3 h-3"></svg>
+            </button>
+        </span>
+        }
+    </div>
+    }
+
+    <textarea appAutosize (paste)="onPaste($event)" [expanded]="isExpanded()" [value]="userInput()" (input)="onInput($event)"
         (keydown)="onKeydown($event)" rows="1" autocomplete="off" aria-label="Mensaje"
         [placeholder]="isCompare() ? 'Escribí tu mensaje… se envía a ambos modelos' : 'Escribí tu mensaje…'"
         [disabled]="isLoading()"
-        class="block w-full px-4 pt-3 pb-1 bg-transparent border-none focus:outline-none resize-none overflow-y-auto disabled:opacity-50 text-text-main placeholder:text-text-muted text-[15px] leading-normal"></textarea>
+        class="block w-full px-4 pt-3 pb-1 bg-transparent border-none focus:outline-none resize-none overflow-y-auto disabled:opacity-50 composer-input text-[15px] leading-normal"></textarea>
 
     <div class="flex items-center gap-1 px-2.5 pb-2.5 pt-1">
+        <input #imageInput type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden (change)="onFiles($event)">
+        <button type="button" (click)="imageInput.click()" [disabled]="isLoading()" class="btn-icon" title="Adjuntar imagen" aria-label="Adjuntar imagen">
+            <svg lucideImagePlus class="w-4 h-4"></svg>
+        </button>
         <button type="button" (click)="showPromptsModal.set(true)" class="btn-icon" title="Ejemplos" aria-label="Prompts de ejemplo">
             <svg lucideZap class="w-4 h-4"></svg>
         </button>

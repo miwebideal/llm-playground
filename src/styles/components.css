@@ -194,6 +194,15 @@
         @apply bg-surface text-text-main shadow-sm;
     }
 
+    /* Caja de mensaje: color del texto y del placeholder juntos acá, no como utilidades. */
+    .composer-input {
+        @apply text-text-main;
+
+        &::placeholder {
+            @apply text-text-muted;
+        }
+    }
+
     /* DATA */
     .mono {
         @apply font-mono;

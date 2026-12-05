@@ -2,7 +2,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { ChatSession, GlobalConfig, ProviderConfig, AppError } from '../models';
-import { ApiMessage, ApiPayload, ApiResponse, ApiErrorResponse } from '../models';
+import { ApiMessage, ApiPayload, ApiResponse, ApiErrorResponse, ApiUsage } from '../models';
 import { ModelRegistryService } from '../registry/model-registry.service';
 import { mapHttpError } from './api-error.mapper';
 import { StreamChunk } from './stream-parser.service';
@@ -10,6 +10,20 @@ import { providerEndpoint, providerHeaders } from './provider-endpoint';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object';
+}
+
+export interface TokenUsage {
+    tokensIn?: number;
+    tokensOut?: number;
+    tokensCached?: number;
+}
+
+function toTokenUsage(usage: ApiUsage): TokenUsage {
+    return {
+        tokensIn: usage.prompt_tokens,
+        tokensOut: usage.completion_tokens,
+        tokensCached: usage.prompt_tokens_details?.cached_tokens ?? usage.prompt_cache_hit_tokens ?? usage.cached_tokens
+    };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -57,6 +71,11 @@ export class LlmApiService {
 
             if (capabilities.jsonMode && session.jsonMode) {
                 payload.response_format = { type: 'json_object' };
+            }
+
+            if (capabilities.reasoning && session.reasoningEffort) {
+                if (session.providerId === 'openrouter') payload.reasoning = { effort: session.reasoningEffort };
+                else payload.reasoning_effort = session.reasoningEffort;
             }
         }
 
@@ -106,14 +125,10 @@ export class LlmApiService {
         return typeof content === 'string' ? content : '';
     }
 
-    extractUsage(data: unknown): { tokensIn?: number; tokensOut?: number } {
+    extractUsage(data: unknown): TokenUsage {
         if (!isRecord(data)) return {};
         const usage = (data as ApiResponse).usage;
-        if (!usage) return {};
-        return {
-            tokensIn: usage.prompt_tokens,
-            tokensOut: usage.completion_tokens
-        };
+        return usage ? toTokenUsage(usage) : {};
     }
 
     extractFinishReason(data: unknown): string | undefined {
@@ -122,11 +137,7 @@ export class LlmApiService {
         return choices?.[0]?.finish_reason ?? undefined;
     }
 
-    usageFromChunk(chunk: StreamChunk): { tokensIn?: number; tokensOut?: number } {
-        if (!chunk.usage) return {};
-        return {
-            tokensIn: chunk.usage.prompt_tokens,
-            tokensOut: chunk.usage.completion_tokens
-        };
+    usageFromChunk(chunk: StreamChunk): TokenUsage {
+        return chunk.usage ? toTokenUsage(chunk.usage) : {};
     }
 }

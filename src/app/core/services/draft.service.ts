@@ -13,6 +13,8 @@ export class DraftService {
     private storage = inject(StorageService);
 
     readonly text = signal('');
+    /** Adjuntos pendientes: sobreviven a cambiar de página, no a recargar. */
+    readonly images = signal<string[]>([]);
 
     constructor() {
         this.text.set(this.storage.load<string>(STORAGE_KEYS.draft, isDraft) ?? '');
@@ -29,6 +31,7 @@ export class DraftService {
 
     clear(): void {
         this.text.set('');
+        this.images.set([]);
         this.storage.remove(STORAGE_KEYS.draft);
     }
 }

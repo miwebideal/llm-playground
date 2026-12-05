@@ -5,6 +5,15 @@
     @if (isUser()) {
     <div class="flex justify-end">
         <div class="bubble-user">
+            @if (msg().images; as images) {
+            <div class="flex flex-wrap gap-2 mb-2">
+                @for (url of images; track $index) {
+                <img [src]="url" alt="Imagen adjunta" class="max-h-40 max-w-full rounded-lg border border-border-base">
+                }
+            </div>
+            } @else if (msg().imageCount) {
+            <p class="text-[11px] text-text-muted mb-1">{{ msg().imageCount }} imagen(es) adjunta(s) · no se guardan al recargar</p>
+            }
             <app-markdown [content]="msg().content" cssClass="markdown-user"></app-markdown>
         </div>
     </div>
@@ -44,6 +53,7 @@
             @if (metrics.ttft) { <span>ttft <b>{{ fmtMs(metrics.ttft) }}</b></span> }
             @if (tps()) { <span><b>{{ tps() }}</b> t/s</span> }
             @if (metrics.tokensOut != null) { <span>{{ metrics.tokensOut }}{{ metrics.estimated ? '~' : '' }} tok</span> }
+            @if (metrics.tokensCached) { <span>caché <b>{{ metrics.tokensCached }}</b></span> }
             @if (cost()) { <span class="text-success">{{ cost() }}</span> }
             @if (isInterrupted()) { <span class="pill pill-warning font-sans">cortado por límite</span> }
 
@@ -70,6 +80,9 @@
         <dl #detail class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-surface-alt border border-border-base px-3.5 py-3 mono text-xs animate-slide-down">
             <div><dt class="text-text-muted text-[11px]">tokens in</dt><dd>{{ metrics.tokensIn ?? '—' }}{{ metrics.estimated ? '~' : '' }}</dd></div>
             <div><dt class="text-text-muted text-[11px]">tokens out</dt><dd>{{ metrics.tokensOut ?? '—' }}{{ metrics.estimated ? '~' : '' }}</dd></div>
+            @if (metrics.tokensCached) {
+            <div><dt class="text-text-muted text-[11px]">tokens en caché</dt><dd>{{ metrics.tokensCached }}</dd></div>
+            }
             <div><dt class="text-text-muted text-[11px]">primer token</dt><dd>{{ fmtMs(metrics.ttft) }}</dd></div>
             <div><dt class="text-text-muted text-[11px]">total</dt><dd>{{ fmtMs(metrics.totalTime) }}</dd></div>
             <div><dt class="text-text-muted text-[11px]">generación</dt><dd>{{ fmtMs(generationMs()) }}</dd></div>

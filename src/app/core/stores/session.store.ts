@@ -3,6 +3,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
     ChatSession,
+    DEFAULT_MODEL,
     DEFAULT_SESSION_SETTINGS,
     Message,
     MessageMetrics,
@@ -13,9 +14,11 @@ import {
 import { StorageService, STORAGE_KEYS } from '../services/storage.service';
 
 const DEFAULT_SESSIONS: ChatSession[] = [
-    { id: 'session-a', name: 'Modelo A', providerId: 'openai', model: 'gpt-5.4-mini', messages: [], ...DEFAULT_SESSION_SETTINGS },
-    { id: 'session-b', name: 'Modelo B', providerId: 'openai', model: 'gpt-5.4-mini', messages: [], ...DEFAULT_SESSION_SETTINGS }
+    { id: 'session-a', name: 'Modelo A', providerId: 'openai', model: DEFAULT_MODEL, messages: [], ...DEFAULT_SESSION_SETTINGS },
+    { id: 'session-b', name: 'Modelo B', providerId: 'openai', model: DEFAULT_MODEL, messages: [], ...DEFAULT_SESSION_SETTINGS }
 ];
+
+const IMAGE_DATA_URL = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 
 function isSessions(data: unknown): boolean {
     if (!Array.isArray(data) || data.length === 0) return false;
@@ -35,11 +38,12 @@ function hydrateMetrics(raw: unknown): MessageMetrics | undefined {
         totalTime: typeof value.totalTime === 'number' ? value.totalTime : undefined,
         tokensIn: typeof value.tokensIn === 'number' ? value.tokensIn : undefined,
         tokensOut: typeof value.tokensOut === 'number' ? value.tokensOut : undefined,
+        tokensCached: typeof value.tokensCached === 'number' ? value.tokensCached : undefined,
         estimated: value.estimated === true
     };
 }
 
-function hydrateMessage(raw: unknown): Message | null {
+export function hydrateMessage(raw: unknown): Message | null {
     if (!raw || typeof raw !== 'object') return null;
     const message = raw as Partial<Message> & { error?: unknown };
     if (message.role !== 'user' && message.role !== 'assistant') return null;
@@ -56,8 +60,15 @@ function hydrateMessage(raw: unknown): Message | null {
     const rawTimestamp = message.timestamp ? new Date(message.timestamp) : new Date();
     const timestamp = Number.isNaN(rawTimestamp.getTime()) ? new Date() : rawTimestamp;
 
+    // Sólo data URLs: un archivo importado no puede hacer que el navegador pida URLs externas.
+    const images = Array.isArray(message.images)
+        ? message.images.filter(url => typeof url === 'string' && IMAGE_DATA_URL.test(url))
+        : [];
+
     return {
         id: typeof message.id === 'string' ? message.id : crypto.randomUUID(),
+        images: images.length ? images : undefined,
+        imageCount: images.length || (typeof message.imageCount === 'number' ? message.imageCount : undefined),
         role: message.role,
         content: message.content,
         reasoning: typeof message.reasoning === 'string' ? message.reasoning : undefined,
@@ -155,6 +166,12 @@ export class SessionStore {
     }
 
     private persist(): void {
-        this.storage.save(STORAGE_KEYS.sessions, this._sessions());
+        // Las imágenes llenarían la cuota de localStorage: se guarda sólo cuántas eran.
+        this.storage.save(STORAGE_KEYS.sessions, this._sessions().map(session => ({
+            ...session,
+            messages: session.messages.map(message => message.images
+                ? { ...message, images: undefined, imageCount: message.images.length }
+                : message)
+        })));
     }
 }

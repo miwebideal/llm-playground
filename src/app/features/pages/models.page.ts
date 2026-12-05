@@ -1,7 +1,7 @@
 // src/app/features/pages/models.page.ts
 
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideRefreshCw, LucideSearch } from '@lucide/angular';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, linkedSignal, signal } from '@angular/core';
+import { LucideChevronLeft, LucideChevronRight, LucideRefreshCw, LucideSearch } from '@lucide/angular';
 import { keySource } from '../../core/models';
 import { ModelRegistryService } from '../../core/registry/model-registry.service';
 import { ModelDiscoveryService } from '../../core/services/model-discovery.service';
@@ -10,10 +10,12 @@ import { ProviderStore } from '../../core/stores/provider.store';
 import { PROVIDER_PRESETS, providerName } from '../../constants/providers.constants';
 import { formatContext } from '../../utils/format.utils';
 
+const PAGE_SIZE = 12;
+
 @Component({
     selector: 'app-models-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [LucideSearch, LucideRefreshCw],
+    imports: [LucideSearch, LucideRefreshCw, LucideChevronLeft, LucideChevronRight],
     templateUrl: './models.page.html',
     host: { class: 'page' }
 })
@@ -23,6 +25,7 @@ export class ModelsPage {
     private discovery = inject(ModelDiscoveryService);
     private providers = inject(ProviderStore);
     private toast = inject(ToastService);
+    private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
     readonly presets = PROVIDER_PRESETS;
     readonly query = signal('');
@@ -41,6 +44,22 @@ export class ModelsPage {
             .filter(m => this.showDeprecated() || (m.status !== 'deprecated' && !m.legacy))
             .filter(m => !q || m.label.toLowerCase().includes(q) || m.id.toLowerCase().includes(q));
     });
+
+    /** Vuelve a 1 cada vez que cambia un filtro. */
+    readonly page = linkedSignal({
+        source: () => [this.query(), this.provider(), this.showDeprecated()],
+        computation: () => 1
+    });
+    readonly pageCount = computed(() => Math.max(1, Math.ceil(this.models().length / PAGE_SIZE)));
+    readonly pageModels = computed(() => {
+        const start = (Math.min(this.page(), this.pageCount()) - 1) * PAGE_SIZE;
+        return this.models().slice(start, start + PAGE_SIZE);
+    });
+
+    goTo(page: number): void {
+        this.page.set(Math.min(Math.max(1, page), this.pageCount()));
+        this.host.nativeElement.scrollTo({ top: 0 });
+    }
 
     readonly hiddenCount = computed(() =>
         this.registry.catalog().filter(m => m.status === 'deprecated' || m.legacy).length

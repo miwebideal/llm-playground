@@ -14,6 +14,7 @@ import { providerName } from '../../../../constants/providers.constants';
 import { LucideMessageSquare, LucideArrowDown, LucideChevronDown } from '@lucide/angular';
 
 const PIN_THRESHOLD_PX = 48;
+const FOLLOW_WINDOW_MS = 600;
 
 @Component({
     selector: 'app-chat-column',
@@ -28,6 +29,7 @@ export class ChatColumnComponent {
     index = input<number>(0);
 
     private messagesContainer = viewChild<ElementRef<HTMLDivElement>>('messagesContainer');
+    private messagesContent = viewChild<ElementRef<HTMLDivElement>>('messagesContent');
     private orchestrator = inject(LlmOrchestratorService);
     private sessionStore = inject(SessionStore);
     private providerStore = inject(ProviderStore);
@@ -40,24 +42,46 @@ export class ChatColumnComponent {
     readonly providerLabel = computed(() => providerName(this.session().providerId));
     readonly ready = computed(() => sessionReadiness(this.session(), this.providerStore.providers()));
 
+    readonly retirement = computed(() => this.registry.retirement(this.session().providerId, this.session().model));
+
+    useModel(modelId: string): void {
+        this.sessionStore.updateSession(this.session().id, { model: modelId, tokenLimitOverride: undefined });
+    }
+
     readonly pinnedToBottom = signal(true);
     private lastSessionId = '';
+    private lastUserMessageId = '';
+    private lastContentChange = 0;
+    private lastScrollTop = 0;
+    private lastScrollHeight = 0;
 
     constructor() {
         effect(onCleanup => {
             const element = this.messagesContainer()?.nativeElement;
-            if (!element) return;
+            const content = this.messagesContent()?.nativeElement;
+            if (!element || !content) return;
 
+            // Sólo se suelta el seguimiento si la posición SUBE sin que el contenido se haya
+            // achicado: eso lo hace una persona. Que el texto crezca no cuenta.
             const onScroll = () => {
-                const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
-                this.pinnedToBottom.set(distance < PIN_THRESHOLD_PX);
+                const { scrollTop, scrollHeight, clientHeight } = element;
+                const movedUp = scrollTop < this.lastScrollTop - 1 && scrollHeight >= this.lastScrollHeight;
+                if (movedUp) this.pinnedToBottom.set(false);
+                else if (scrollHeight - scrollTop - clientHeight < PIN_THRESHOLD_PX) this.pinnedToBottom.set(true);
+                this.remember(element);
             };
             element.addEventListener('scroll', onScroll, { passive: true });
 
+            // El markdown se pinta después que los datos: hay que bajar cuando cambia el alto real.
             const observer = typeof ResizeObserver !== 'undefined'
-                ? new ResizeObserver(() => { if (this.pinnedToBottom()) this.scrollToBottom(); })
+                ? new ResizeObserver(entries => {
+                    if (!this.pinnedToBottom()) return;
+                    const resized = entries.some(entry => entry.target === element);
+                    if (resized || performance.now() - this.lastContentChange < FOLLOW_WINDOW_MS) this.scrollToBottom();
+                })
                 : null;
             observer?.observe(element);
+            observer?.observe(content);
 
             onCleanup(() => {
                 element.removeEventListener('scroll', onScroll);
@@ -70,21 +94,22 @@ export class ChatColumnComponent {
             const last = session.messages[session.messages.length - 1];
             const tick = session.messages.length
                 + (last?.content.length ?? 0)
-                + (last?.reasoning?.length ?? 0);
+                + (last?.reasoning?.length ?? 0)
+                + (last?.isStreaming ? 1 : 0);
             void tick;
+            this.lastContentChange = performance.now();
 
-            if (!this.pinnedToBottom()) return;
+            // Un mensaje propio nuevo (o cambiar de sesión) vuelve a enganchar el seguimiento.
+            const lastUser = [...session.messages].reverse().find(message => message.role === 'user')?.id ?? '';
+            if (session.id !== this.lastSessionId || lastUser !== this.lastUserMessageId) {
+                this.lastSessionId = session.id;
+                this.lastUserMessageId = lastUser;
+                this.pinnedToBottom.set(true);
+            }
+
             requestAnimationFrame(() => {
                 if (this.pinnedToBottom()) this.scrollToBottom();
             });
-        });
-
-        effect(() => {
-            const sessionId = this.session().id;
-            if (sessionId === this.lastSessionId) return;
-            this.lastSessionId = sessionId;
-            this.pinnedToBottom.set(true);
-            requestAnimationFrame(() => this.scrollToBottom());
         });
     }
 
@@ -93,6 +118,12 @@ export class ChatColumnComponent {
         if (!element) return;
         this.pinnedToBottom.set(true);
         element.scrollTop = element.scrollHeight;
+        this.remember(element);
+    }
+
+    private remember(element: HTMLElement): void {
+        this.lastScrollTop = element.scrollTop;
+        this.lastScrollHeight = element.scrollHeight;
     }
 
     openSettings(): void {

@@ -31,6 +31,18 @@
                 class="input-base mono text-xs text-right w-24 py-1" [disabled]="capabilities()?.tokenLimit === 'none'">
         </div>
 
+        @if (capabilities()?.reasoning) {
+        <div class="field">
+            <label class="label-base" for="p-effort">Esfuerzo de razonamiento</label>
+            <select id="p-effort" class="input-base cursor-pointer" (change)="onEffort($event)">
+                <option value="" [selected]="!current.reasoningEffort">Automático (lo decide el proveedor)</option>
+                <option value="low" [selected]="current.reasoningEffort === 'low'">Bajo</option>
+                <option value="medium" [selected]="current.reasoningEffort === 'medium'">Medio</option>
+                <option value="high" [selected]="current.reasoningEffort === 'high'">Alto</option>
+            </select>
+        </div>
+        }
+
         <label class="row-toggle" [class.opacity-50]="!capabilities()?.jsonMode">
             <span class="label-base">Respuesta JSON</span>
             <app-toggle [checked]="current.jsonMode" [disabled]="!capabilities()?.jsonMode" (checkedChange)="update('jsonMode', $event)"></app-toggle>

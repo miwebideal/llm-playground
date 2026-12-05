@@ -7,13 +7,16 @@ export interface GlobalConfig {
     includeReasoningExport: boolean;
     activeSessionId: string;
     splitWidth: number;
+    /** Versión de las preferencias guardadas, para migrar valores por defecto. */
+    schema?: number;
 }
 
 export const DEFAULT_CONFIG: GlobalConfig = {
     includeHistory: true,
-    streamMode: false,
+    streamMode: true,
     isCompareMode: false,
     includeReasoningExport: true,
     activeSessionId: 'session-a',
-    splitWidth: 50
+    splitWidth: 50,
+    schema: 2
 };

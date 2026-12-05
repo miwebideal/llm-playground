@@ -17,6 +17,7 @@ export interface ModelCapabilities {
 export interface ModelPricing {
     input: number;
     output: number;
+    cachedInput?: number;
     unit: 'per_1M';
     verifiedAt: string;
 }

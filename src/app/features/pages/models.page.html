@@ -33,7 +33,7 @@
 
     <!-- CARDS -->
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        @for (model of models(); track model.providerId + model.id) {
+        @for (model of pageModels(); track model.providerId + model.id) {
         <article class="card p-4 flex flex-col gap-3">
             <div class="flex items-start gap-2">
                 <div class="min-w-0">
@@ -60,6 +60,7 @@
                 @if (model.capabilities.vision) { <span class="pill">visión</span> }
                 @if (model.capabilities.jsonMode) { <span class="pill">JSON</span> }
                 @if (model.legacy) { <span class="pill pill-warning">legacy</span> }
+                @if (model.pricing?.cachedInput !== undefined) { <span class="pill mono">caché ${{ model.pricing?.cachedInput }}</span> }
             </div>
 
 
@@ -71,4 +72,16 @@
         <p class="text-sm text-text-muted col-span-full">No hay modelos que coincidan.</p>
         }
     </div>
+
+    @if (pageCount() > 1) {
+    <nav class="flex items-center justify-center gap-3" aria-label="Páginas de modelos">
+        <button type="button" class="btn" (click)="goTo(page() - 1)" [disabled]="page() <= 1">
+            <svg lucideChevronLeft class="w-3.5 h-3.5"></svg> Anterior
+        </button>
+        <span class="text-xs text-text-muted mono">{{ page() }} / {{ pageCount() }} · {{ models().length }} modelos</span>
+        <button type="button" class="btn" (click)="goTo(page() + 1)" [disabled]="page() >= pageCount()">
+            Siguiente <svg lucideChevronRight class="w-3.5 h-3.5"></svg>
+        </button>
+    </nav>
+    }
 </div>

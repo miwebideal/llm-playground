@@ -1,7 +1,8 @@
 // src/app/core/services/llm-orchestrator.service.ts
 
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { ChatSession } from '../models';
+import { ChatSession, Message } from '../models';
+import { ModelRegistryService } from '../registry/model-registry.service';
 import { activeSessions, sessionReadiness } from '../state/session.selectors';
 import { ConfigStore } from '../stores/config.store';
 import { ProviderStore } from '../stores/provider.store';
@@ -25,6 +26,7 @@ export class LlmOrchestratorService {
     private configStore = inject(ConfigStore);
     private sessionStore = inject(SessionStore);
     private providerStore = inject(ProviderStore);
+    private registry = inject(ModelRegistryService);
 
     private readonly _isLoading = signal(false);
     readonly isLoading = this._isLoading.asReadonly();
@@ -42,7 +44,18 @@ export class LlmOrchestratorService {
         return this.currentActiveSessions().some(session => sessionReadiness(session, providers).ready);
     }
 
-    async sendMessage(userContent: string): Promise<boolean> {
+    /** Aviso si alguna columna que va a recibir el mensaje no acepta imágenes. */
+    imageBlocker(): string | null {
+        const providers = this.providerStore.providers();
+        const blind = this.currentActiveSessions().filter(session =>
+            sessionReadiness(session, providers).ready
+            && !this.registry.acceptsImages(session.providerId, session.model));
+        if (!blind.length) return null;
+        const names = blind.map(session => this.registry.resolve(session).label).join(' y ');
+        return `${names} no acepta imágenes. Quitá el adjunto o cambiá de modelo.`;
+    }
+
+    async sendMessage(userContent: string, images: string[] = []): Promise<boolean> {
         const active = this.currentActiveSessions();
         const providers = this.providerStore.providers();
 
@@ -64,6 +77,12 @@ export class LlmOrchestratorService {
             this.toast.warning(`Sin configurar: ${skipped.map(s => s.name).join(', ')}. Se envía sólo a las columnas listas.`);
         }
 
+        const blocker = images.length ? this.imageBlocker() : null;
+        if (blocker) {
+            this.toast.warning(blocker);
+            return false;
+        }
+
         this._isLoading.set(true);
         const userMessageId = crypto.randomUUID();
         for (const session of ready) {
@@ -71,13 +90,18 @@ export class LlmOrchestratorService {
                 id: userMessageId,
                 role: 'user',
                 content: userContent,
+                images: images.length ? images : undefined,
+                imageCount: images.length || undefined,
                 timestamp: new Date()
             });
         }
 
         try {
             await Promise.all(ready.map(session =>
-                this.runner.run(session.id, userContent, { excludeMessageId: userMessageId })
+                this.runner.run(session.id, userContent, {
+                    excludeMessageId: userMessageId,
+                    images: images.length ? images : undefined
+                })
             ));
         } finally {
             this._isLoading.set(false);
@@ -146,7 +170,8 @@ export class LlmOrchestratorService {
 
         this._isLoading.set(true);
         try {
-            await this.runner.run(sessionId, userMessage.content, { excludeMessageId: userMessage.id });
+            this.warnLostImages(userMessage);
+            await this.runner.run(sessionId, userMessage.content, { excludeMessageId: userMessage.id, images: userMessage.images });
         } finally {
             this._isLoading.set(false);
         }
@@ -174,7 +199,8 @@ export class LlmOrchestratorService {
 
                 const userMessage = session.messages[userIndex];
                 this.sessionStore.truncateMessagesFrom(session.id, userIndex);
-                jobs.push(this.runner.run(session.id, userMessage.content, { excludeMessageId: userMessage.id }));
+                this.warnLostImages(userMessage);
+                jobs.push(this.runner.run(session.id, userMessage.content, { excludeMessageId: userMessage.id, images: userMessage.images }));
             }
 
             await Promise.all(jobs);
@@ -191,6 +217,12 @@ export class LlmOrchestratorService {
 
     cancelAll(): void {
         this.api.abortAll();
+    }
+
+    private warnLostImages(message: Message): void {
+        if (message.imageCount && !message.images) {
+            this.toast.warning('Las imágenes no se guardan al recargar: se reenvía sólo el texto.');
+        }
     }
 
     private findSession(sessionId: string): ChatSession | undefined {
