@@ -5,7 +5,7 @@ Un entorno minimalista, rápido y seguro para probar modelos de IA locales o en 
 🔗 **[Probar la Demo en Vivo](https://llm-playground.miwebideal.com.ar)**
 
 ## 💡 ¿Por qué nació este proyecto?
-Como desarrollador, cada vez que salía un modelo nuevo o quería comparar respuestas entre distintas APIs, terminaba armando scripts temporales o peleando con Postman. Necesitaba un lugar limpio donde simplemente pegar mi API Key, cambiar de modelo en un clic y ver los resultados (con soporte para Markdown y streaming real). 
+Cada vez que salía un modelo nuevo o hacía falta comparar respuestas entre distintas APIs, la opción era armar scripts temporales o pelear con Postman. Faltaba un lugar limpio donde pegar la API Key, cambiar de modelo en un clic y ver los resultados (con soporte para Markdown y streaming real).
 
 Así nació LLM Playground. Una herramienta hecha por devs para devs, para que te enfoques en lo divertido: **probar modelos**.
 
@@ -16,10 +16,10 @@ Así nació LLM Playground. Una herramienta hecha por devs para devs, para que t
 - 🔐 **Keys cifradas:** en el navegador se guardan con AES-GCM usando una clave local no exportable (IndexedDB). Evita lecturas casuales, pero **no protege contra XSS ni contra acceso a tu perfil del navegador**. Si el navegador no puede cifrar, las keys quedan sólo en memoria.
 
 ## ✨ Características
-- **Playground con chat a todo el ancho** y panel de ajustes lateral (proveedor, modelo, parámetros, system prompt).
-- **Modo dividido:** dos modelos lado a lado con el mismo prompt, parámetros sincronizables y una "carrera de tokens" que muestra primer token y duración.
+- **Modo Único o Dividir**, cada uno con sus propios modelos: la cabecera de cada columna cambia proveedor y modelo, y Configurar abre el resto (parámetros, system prompt, streaming).
+- **Modo dividido:** dos modelos lado a lado con el mismo prompt, parámetros sincronizables, comparación por turno y una "carrera de tokens" que muestra primer token y duración.
 - **Métricas reales en cada respuesta:** TTFT, tokens/s, tokens y costo, con detalle desplegable (tokens in/out, tiempo de generación, motivo de corte).
-- **Modelos verificados:** consulta `/models` de cada proveedor, marca los que ya no existen y descubre los nuevos. Catálogo con precio, contexto, parámetros y capacidades.
+- **Catálogo de modelos:** precio, contexto, salida máxima y capacidades de cada modelo, revisado a mano. En Personalizado se listan los modelos del servidor (Ollama, LM Studio).
 - **Uso:** gasto, tokens, velocidad y TTFT promedio por modelo, gasto diario y últimas corridas.
 - **Claves:** cargalas a mano y se cifran al instante en tu navegador.
 - **Multi-proveedor:** OpenAI, DeepInfra, Fireworks, Gemini, OpenRouter, Groq, Together o cualquier endpoint compatible con OpenAI (incluido Ollama / LM Studio en localhost).

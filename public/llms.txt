@@ -1,0 +1,24 @@
+# LLM Playground
+
+> Playground gratuito y de código abierto para probar y comparar modelos de IA (LLMs) desde el navegador, con tus propias API keys (BYOK) y métricas reales de latencia, velocidad y costo. Un proyecto de MiWebIdeal.
+
+Base URL: https://llm-playground.miwebideal.com.ar/
+
+- Es una aplicación 100 % frontend: las requests van directo del navegador al proveedor, sin backend intermediario ni telemetría.
+- Las API keys se guardan cifradas en el navegador (AES-GCM con una clave local no exportable).
+- Proveedores: OpenAI, DeepInfra, Fireworks AI, Google Gemini, OpenRouter, Groq, Together AI y cualquier endpoint compatible con OpenAI (por ejemplo Ollama o LM Studio en localhost).
+- Modo Único (un modelo) y Dividir (dos modelos con el mismo mensaje, comparación por turno).
+- Cada respuesta muestra tiempo al primer token, tokens por segundo, tokens usados y costo estimado.
+
+## Páginas
+
+- [Playground](https://llm-playground.miwebideal.com.ar/): Chat con uno o dos modelos y sus métricas
+- [Modelos](https://llm-playground.miwebideal.com.ar/modelos): Catálogo con precio, contexto, salida máxima y capacidades de cada modelo
+- [Uso](https://llm-playground.miwebideal.com.ar/uso): Gasto, tokens, velocidad y latencia promedio por modelo
+- [Claves](https://llm-playground.miwebideal.com.ar/claves): Carga de API keys por proveedor, cifradas en el navegador
+- [Acerca](https://llm-playground.miwebideal.com.ar/acerca): Por qué existe el proyecto, cómo se guardan las keys y novedades de cada versión
+
+## Código
+
+- [Repositorio en GitHub](https://github.com/miwebideal/llm-playground): Código fuente (Angular y Tailwind CSS), instalación local y licencia
+- [MiWebIdeal](https://miwebideal.com.ar/): Sitio del autor
