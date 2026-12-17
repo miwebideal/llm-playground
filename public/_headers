@@ -1,6 +1,6 @@
 # public/_headers
 
-# Cloudflare Pages: sin 404.html en la raíz sirve index.html en cualquier ruta (SPA), no hace falta _redirects.
+# Cloudflare Workers (assets): las rutas de la SPA caen en index.html por not_found_handling en wrangler.jsonc.
 # connect-src abre https para los proveedores y localhost para modelos locales (Ollama, LM Studio) como "Personalizado".
 /*
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload

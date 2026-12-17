@@ -6,8 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "deploy": "ng build && npx --yes wrangler@4 pages deploy"
+    "test": "ng test"
   },
   "private": true,
   "packageManager": "npm@11.14.0",
