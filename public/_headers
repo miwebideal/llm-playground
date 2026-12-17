@@ -1,0 +1,32 @@
+# public/_headers
+
+# Cloudflare Pages: sin 404.html en la raíz sirve index.html en cualquier ruta (SPA), no hace falta _redirects.
+# connect-src abre https para los proveedores y localhost para modelos locales (Ollama, LM Studio) como "Personalizado".
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  X-XSS-Protection: 0
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Los JS, CSS y fuentes que genera Angular llevan hash en el nombre: se cachean un año.
+# "! Cache-Control" saca el de /* para que no se sumen los dos valores.
+/*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# theme-init.js no tiene hash: se revalida siempre.
+/theme-init.js
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate

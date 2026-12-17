@@ -45,3 +45,7 @@ Thumbs.db
 
 # Herramientas locales
 .claude/
+
+# Temporales y estado local de Wrangler
+/.tmp/
+.wrangler/

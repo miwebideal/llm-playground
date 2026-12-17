@@ -1,0 +1,7 @@
+// wrangler.jsonc
+
+{
+	"name": "llm-playground",
+	"pages_build_output_dir": "./dist/llm-playground/browser",
+	"compatibility_date": "2026-12-16"
+}
