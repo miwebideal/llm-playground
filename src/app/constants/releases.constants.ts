@@ -10,6 +10,15 @@ export interface Release {
 /** La primera es la actual. Al publicar algo nuevo se agrega arriba y se sube la versión en package.json. */
 export const RELEASES: Release[] = [
     {
+        version: '1.1.1',
+        date: '2026-12-17',
+        items: [
+            'La cabecera de cada columna queda solo para proveedor y modelo; el resto se ajusta en Configurar.',
+            'Modelos muestra el catálogo tal cual, sin el paso de verificar disponibilidad.',
+            'Se quitó Importar: el playground arranca siempre de cero y Exportar sigue igual.'
+        ]
+    },
+    {
         version: '1.1.0',
         date: '2026-12-17',
         items: [

@@ -1,7 +1,7 @@
 // src/tests/core/state/session.selectors.spec.ts
 
 import { ChatSession, GlobalConfig, ProviderConfig, SESSION_IDS, createSession } from '../../../app/core/models';
-import { activeSessions, importTargets, modeSessions, sessionReadiness, validSessions } from '../../../app/core/state/session.selectors';
+import { activeSessions, modeSessions, sessionReadiness, validSessions } from '../../../app/core/state/session.selectors';
 
 const config = (partial: Partial<GlobalConfig> = {}): GlobalConfig => ({
     includeHistory: true,
@@ -43,11 +43,6 @@ describe('session selectors', () => {
     it('compare sin válidas devuelve las dos para configurar', () => {
         const sessions = all({ [a]: { model: '' }, [b]: { model: '' } });
         expect(activeSessions(sessions, config({ isCompareMode: true }), providers).map(s => s.id)).toEqual([a, b]);
-    });
-
-    it('una importación de una sesión va a Único; de dos, a A y B', () => {
-        expect(importTargets(all(), 1).map(s => s.id)).toEqual([single]);
-        expect(importTargets(all(), 2).map(s => s.id)).toEqual([a, b]);
     });
 
     it('readiness explica qué falta', () => {

@@ -26,9 +26,9 @@ export interface ModelPricing {
  * - catalog: está en el catálogo local, sin verificar contra el proveedor.
  * - available: el proveedor lo lista en /models.
  * - deprecated: está en el catálogo pero el proveedor ya no lo lista.
- * - discovered: lo lista el proveedor pero no tenemos metadata.
+ * - discovered: lo lista el proveedor pero no hay metadata en el catálogo.
  */
-export type ModelStatus = 'catalog' | 'available' | 'deprecated' | 'discovered';
+export type ModelStatus = 'catalog' | 'discovered';
 
 export interface ModelDefinition {
     id: string;

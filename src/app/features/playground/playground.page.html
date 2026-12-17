@@ -15,18 +15,14 @@
             </button>
         </div>
 
-        <button type="button" class="btn text-xs" (click)="ui.set('settingsOpen', true)" aria-haspopup="dialog">
+        <button type="button" class="btn btn-sm" (click)="ui.set('settingsOpen', true)" aria-haspopup="dialog">
             <svg lucideSettings2 class="w-3.5 h-3.5 text-accent"></svg> Configurar
         </button>
 
-        <div class="ml-auto flex items-center gap-1">
-            <input #importInput type="file" accept="application/json,.json" hidden (change)="import($event)">
-            <button type="button" class="btn btn-ghost text-text-muted" (click)="importInput.click()" [disabled]="orchestrator.isLoading()" aria-label="Importar conversación">
-                <svg lucideUpload class="w-3.5 h-3.5"></svg><span class="hidden sm:inline">Importar</span>
-            </button>
+        <div class="ml-auto">
             <div class="relative">
-                <button type="button" class="btn btn-ghost text-text-muted" (click)="exportOpen.set(!exportOpen())" [attr.aria-expanded]="exportOpen()" aria-haspopup="menu" aria-label="Exportar conversación">
-                    <svg lucideDownload class="w-3.5 h-3.5"></svg><span class="hidden sm:inline">Exportar</span>
+                <button type="button" class="btn btn-sm" (click)="exportOpen.set(!exportOpen())" [attr.aria-expanded]="exportOpen()" aria-haspopup="menu" aria-label="Exportar conversación">
+                    <svg lucideDownload class="w-3.5 h-3.5 text-accent"></svg><span class="hidden sm:inline">Exportar</span>
                 </button>
                 @if (exportOpen()) {
                 <div class="fixed inset-0 z-40" (click)="exportOpen.set(false)"></div>

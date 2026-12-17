@@ -2,33 +2,26 @@
 
 <div class="page-inner max-w-3xl">
 
-    <section class="card p-6 md:p-8 flex flex-col md:flex-row gap-6 items-start">
-        <span class="w-16 h-16 shrink-0 rounded-2xl bg-surface-alt border border-border-base flex items-center justify-center">
-            <img src="miwebideal.png" alt="Logo de MiWebIdeal" class="w-9 h-9 dark:invert" width="36" height="36">
-        </span>
-        <div class="flex flex-col gap-3">
-            <p class="text-xs text-text-muted">Un proyecto de <a [href]="siteUrl" target="_blank" rel="noopener noreferrer" class="text-text-main font-medium hover:underline">MiWebIdeal</a></p>
-            <h1 class="text-2xl md:text-3xl font-semibold tracking-tight">Devolver a la comunidad lo que aprendimos</h1>
-            <p class="text-text-muted leading-relaxed">
-                Este proyecto nació de lo que aprendimos en foros, repos abiertos y personas que se tomaron el tiempo de explicar.
-                Es nuestra forma de aportar a esa misma comunidad: una herramienta simple para probar y comparar modelos,
-                ver métricas reales y trabajar sin que los datos pasen por servidores intermediarios.
-            </p>
-            <div class="flex flex-wrap gap-2 pt-1">
-                <a [href]="repoUrl" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><app-github-icon></app-github-icon> Ver el código</a>
-                <a [href]="siteUrl" target="_blank" rel="noopener noreferrer" class="btn">miwebideal.com.ar <svg lucideExternalLink class="w-3.5 h-3.5"></svg></a>
-            </div>
+    <section class="card p-5 flex flex-col gap-2">
+        <h1 class="panel-title">Devolver a la comunidad</h1>
+        <p class="body-muted">
+            Este proyecto nació de lo aprendido en foros, repos abiertos y de personas que se tomaron el tiempo de explicar.
+            Es una forma de aportar a esa misma comunidad: una herramienta simple para probar y comparar modelos,
+            ver métricas reales y trabajar sin que los datos pasen por servidores intermediarios.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-2">
+            <a [href]="repoUrl" target="_blank" rel="noopener noreferrer" class="btn btn-primary"><app-github-icon></app-github-icon> Ver el código</a>
+            <a [href]="siteUrl" target="_blank" rel="noopener noreferrer" class="btn">miwebideal.com.ar <svg lucideExternalLink class="w-3.5 h-3.5"></svg></a>
         </div>
     </section>
 
-    <section class="card p-5 flex gap-3 items-start">
-        <svg lucideShieldCheck class="w-5 h-5 text-success shrink-0 mt-0.5"></svg>
-        <div class="text-sm text-text-muted leading-relaxed">
-            <h2 class="panel-title mb-1">Cómo se guardan tus keys</h2>
-            <p>En el navegador se cifran con AES-GCM usando una clave no exportable guardada en IndexedDB. Eso evita lecturas casuales,
+    <section class="card p-5 flex flex-col gap-2">
+        <h2 class="panel-title flex items-center gap-2">
+            <svg lucideShieldCheck class="w-4 h-4 text-success shrink-0"></svg> Cómo se guardan tus keys
+        </h2>
+        <p class="body-muted">En el navegador se cifran con AES-GCM usando una clave no exportable guardada en IndexedDB. Eso evita lecturas casuales,
             pero no protege ante XSS o alguien con acceso a tu perfil del navegador. Las requests van directo al proveedor:
             <a routerLink="/claves" class="text-text-main underline underline-offset-2">ver Claves</a>.</p>
-        </div>
     </section>
 
     <!-- RELEASES -->
@@ -37,12 +30,12 @@
         @for (release of releases; track release.version) {
         <div class="flex flex-col gap-1.5">
             <p><span class="item-title">v{{ release.version }}</span> <span class="item-sub">· {{ release.date }}</span></p>
-            <ul class="list-disc pl-4 text-sm text-text-muted">
+            <ul class="list-disc pl-4 body-muted">
                 @for (item of release.items; track $index) { <li>{{ item }}</li> }
             </ul>
         </div>
         }
     </section>
 
-    <p class="text-xs text-text-muted">¿Encontraste un bug o tenés una propuesta? Abrí un issue en el repositorio o escribinos desde la web.</p>
+    <p class="text-xs text-text-muted">¿Encontraste un bug o tenés una propuesta? Abrí un issue en el repositorio o dejá un mensaje desde la web.</p>
 </div>

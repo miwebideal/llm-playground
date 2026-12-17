@@ -34,17 +34,19 @@
             @if (restrictedLabels().length) {
             <app-info-tip tone="warning" [text]="restrictedHelp()" label="Parámetros no admitidos"></app-info-tip>
             }
+            @if (session().providerId === customId) {
             <button type="button" (click)="refreshModels()" [disabled]="refreshing() || keyState() === 'none'"
                 class="link-btn ml-auto"
-                [title]="lastFetch() ? 'Última consulta: ' + lastFetch() : 'Consultar /models del proveedor'">
+                [title]="lastFetch() ? 'Última consulta: ' + lastFetch() : 'Listar los modelos del servidor'">
                 <svg lucideRefreshCw class="w-3 h-3" [class.animate-spin]="refreshing()"></svg>
-                {{ lastFetch() ? 'Actualizar' : 'Ver disponibles' }}
+                {{ lastFetch() ? 'Actualizar' : 'Ver modelos' }}
             </button>
+            }
         </div>
         <select [id]="'model-' + uid" [(ngModel)]="modelSelectValue" class="input-base cursor-pointer" [disabled]="locked()">
             <option value="" disabled>Elegí un modelo…</option>
             @for (model of availableModels(); track model.id) {
-            <option [value]="model.id">{{ model.label }}{{ model.legacy ? ' (legacy)' : '' }}{{ model.status === 'discovered' ? ' ·' : '' }}</option>
+            <option [value]="model.id">{{ model.label }}{{ model.legacy ? ' (legacy)' : '' }}</option>
             }
             <option value="manual">Escribir ID a mano…</option>
         </select>

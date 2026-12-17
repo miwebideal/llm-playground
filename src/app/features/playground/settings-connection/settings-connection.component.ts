@@ -110,7 +110,7 @@ export class SettingsConnectionComponent {
         if (!provider) return;
         try {
             const count = await this.discovery.refresh(provider);
-            this.toast.success(`${provider.name}: ${count} modelos disponibles`);
+            this.toast.success(`${provider.name}: ${count} modelos`);
         } catch (error) {
             this.toast.error(error instanceof Error ? error.message : 'No se pudo consultar /models');
         }

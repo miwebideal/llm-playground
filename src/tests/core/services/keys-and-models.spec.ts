@@ -39,17 +39,18 @@ describe('descubrimiento de modelos', () => {
         expect(ids).toEqual(['gpt-5.4-mini', 'gemini-3.8-flash']);
     });
 
-    it('el registry marca deprecados y suma descubiertos', () => {
+    it('los proveedores del catálogo muestran siempre su catálogo completo', () => {
         TestBed.configureTestingModule({});
         const registry = TestBed.inject(ModelRegistryService);
-        registry.setRemote('groq', ['openai/gpt-oss-120b', 'nuevo/modelo-x']);
+        const groq = registry.list('groq');
+        expect(groq.length).toBeGreaterThan(0);
+        expect(groq.every(m => m.status === 'catalog')).toBe(true);
+    });
 
-        const visible = registry.list('groq');
-        expect(visible.find(m => m.id === 'openai/gpt-oss-120b')?.status).toBe('available');
-        expect(visible.find(m => m.id === 'nuevo/modelo-x')?.status).toBe('discovered');
-        expect(visible.some(m => m.id === 'openai/gpt-oss-20b')).toBe(false);
-
-        const all = registry.list('groq', { includeDeprecated: true });
-        expect(all.find(m => m.id === 'openai/gpt-oss-20b')?.status).toBe('deprecated');
+    it('Personalizado lista los modelos que devolvió su servidor', () => {
+        TestBed.configureTestingModule({});
+        const registry = TestBed.inject(ModelRegistryService);
+        registry.setRemote('custom', ['qwen4:35b', 'llama5:8b']);
+        expect(registry.list('custom').map(m => [m.id, m.status])).toEqual([['llama5:8b', 'discovered'], ['qwen4:35b', 'discovered']]);
     });
 });
