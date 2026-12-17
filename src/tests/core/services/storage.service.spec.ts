@@ -59,4 +59,17 @@ describe('StorageService', () => {
         await new Promise(resolve => setTimeout(resolve, 80));
         expect(localStorage.getItem(STORAGE_KEYS.draft)).toBeNull();
     });
+
+    it('flush escribe lo pendiente sin esperar el debounce', () => {
+        service.save(STORAGE_KEYS.draft, 'hola', 10_000);
+        service.flush();
+        const envelope = JSON.parse(localStorage.getItem(STORAGE_KEYS.draft)!);
+        expect(envelope.data).toBe('hola');
+    });
+
+    it('pagehide guarda lo pendiente', () => {
+        service.save(STORAGE_KEYS.draft, 'chau', 10_000);
+        window.dispatchEvent(new Event('pagehide'));
+        expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.draft)!).data).toBe('chau');
+    });
 });

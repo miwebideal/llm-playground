@@ -1,6 +1,6 @@
 // src/app/core/services/storage.service.ts
 
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { ToastService } from './toast.service';
 
 export const STORAGE_KEYS = {
@@ -20,6 +20,11 @@ interface Envelope<T> {
     data: T;
 }
 
+interface PendingWrite {
+    timer: ReturnType<typeof setTimeout>;
+    value: unknown;
+}
+
 function hasLocalStorage(): boolean {
     return typeof localStorage !== 'undefined';
 }
@@ -28,8 +33,12 @@ function hasLocalStorage(): boolean {
 export class StorageService {
 
     private toast = inject(ToastService);
-    private timers = new Map<string, ReturnType<typeof setTimeout>>();
-    readonly lastError = signal<string | null>(null);
+    private pending = new Map<string, PendingWrite>();
+
+    constructor() {
+        // Cerrar la pestaña dentro del debounce perdería el final de una respuesta.
+        if (typeof window !== 'undefined') window.addEventListener('pagehide', () => this.flush());
+    }
 
     load<T>(key: string, validate?: (data: unknown) => boolean): T | null {
         if (!hasLocalStorage()) return null;
@@ -59,10 +68,10 @@ export class StorageService {
     save<T>(key: string, value: T, debounceMs = 600): void {
         this.cancelPending(key);
         const timer = setTimeout(() => {
-            this.timers.delete(key);
+            this.pending.delete(key);
             this.write(key, value);
         }, debounceMs);
-        this.timers.set(key, timer);
+        this.pending.set(key, { timer, value });
     }
 
     remove(key: string): void {
@@ -75,9 +84,14 @@ export class StorageService {
         }
     }
 
+    /** Escribe ya lo que estaba esperando el debounce. */
     flush(): void {
-        this.timers.forEach(timer => clearTimeout(timer));
-        this.timers.clear();
+        const entries = [...this.pending.entries()];
+        this.pending.clear();
+        for (const [key, { timer, value }] of entries) {
+            clearTimeout(timer);
+            this.write(key, value);
+        }
     }
 
     private write<T>(key: string, value: T): void {
@@ -102,15 +116,14 @@ export class StorageService {
     }
 
     private cancelPending(key: string): void {
-        const timer = this.timers.get(key);
-        if (timer) {
-            clearTimeout(timer);
-            this.timers.delete(key);
+        const entry = this.pending.get(key);
+        if (entry) {
+            clearTimeout(entry.timer);
+            this.pending.delete(key);
         }
     }
 
     private report(message: string): void {
-        this.lastError.set(message);
         this.toast.error(message);
     }
 }
