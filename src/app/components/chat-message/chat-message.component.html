@@ -3,7 +3,7 @@
 <div class="group animate-fade-in mb-5">
 
     @if (isUser()) {
-    <div class="flex justify-end">
+    <div class="flex justify-end scroll-mt-4" [attr.data-message-id]="msg().id">
         <div class="bubble-user">
             @if (msg().images; as images) {
             <div class="flex flex-wrap gap-2 mb-2">
@@ -12,7 +12,7 @@
                 }
             </div>
             } @else if (msg().imageCount) {
-            <p class="text-[11px] text-text-muted mb-1">{{ msg().imageCount }} imagen(es) adjunta(s) · no se guardan al recargar</p>
+            <p class="hint mb-1">{{ msg().imageCount }} imagen(es) adjunta(s) · no se guardan al recargar</p>
             }
             <app-markdown [content]="msg().content" cssClass="markdown-user"></app-markdown>
         </div>
@@ -67,7 +67,7 @@
                     <svg lucideCopy class="w-3.5 h-3.5"></svg>
                 </button>
                 <button (click)="onDelete.emit(msg().id)" class="btn-icon w-7 h-7" title="Eliminar" aria-label="Eliminar mensaje">
-                    <svg lucideTrash class="w-3.5 h-3.5"></svg>
+                    <svg lucideTrash2 class="w-3.5 h-3.5"></svg>
                 </button>
                 <button (click)="toggleDetail()" class="text-xs text-text-main hover:underline underline-offset-2 px-1.5 cursor-pointer"
                     [attr.aria-expanded]="showDetail()">
@@ -78,18 +78,18 @@
 
         @if (showDetail()) {
         <dl #detail class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-surface-alt border border-border-base px-3.5 py-3 mono text-xs animate-slide-down">
-            <div><dt class="text-text-muted text-[11px]">tokens in</dt><dd>{{ metrics.tokensIn ?? '—' }}{{ metrics.estimated ? '~' : '' }}</dd></div>
-            <div><dt class="text-text-muted text-[11px]">tokens out</dt><dd>{{ metrics.tokensOut ?? '—' }}{{ metrics.estimated ? '~' : '' }}</dd></div>
+            <div><dt class="meta-label">tokens in</dt><dd>{{ metrics.tokensIn ?? '—' }}{{ metrics.estimated ? '~' : '' }}</dd></div>
+            <div><dt class="meta-label">tokens out</dt><dd>{{ metrics.tokensOut ?? '—' }}{{ metrics.estimated ? '~' : '' }}</dd></div>
             @if (metrics.tokensCached) {
-            <div><dt class="text-text-muted text-[11px]">tokens en caché</dt><dd>{{ metrics.tokensCached }}</dd></div>
+            <div><dt class="meta-label">tokens en caché</dt><dd>{{ metrics.tokensCached }}</dd></div>
             }
-            <div><dt class="text-text-muted text-[11px]">primer token</dt><dd>{{ fmtMs(metrics.ttft) }}</dd></div>
-            <div><dt class="text-text-muted text-[11px]">total</dt><dd>{{ fmtMs(metrics.totalTime) }}</dd></div>
-            <div><dt class="text-text-muted text-[11px]">generación</dt><dd>{{ fmtMs(generationMs()) }}</dd></div>
-            <div><dt class="text-text-muted text-[11px]">corte</dt><dd>{{ msg().finishReason ?? '—' }}</dd></div>
-            <div class="col-span-2"><dt class="text-text-muted text-[11px]">modelo</dt><dd class="truncate" [title]="msg().model">{{ msg().provider }} · {{ msg().model }}</dd></div>
+            <div><dt class="meta-label flex items-center gap-1">primer token <app-info-tip [text]="help.ttft" label="Qué es el primer token"></app-info-tip></dt><dd>{{ fmtMs(metrics.ttft) }}</dd></div>
+            <div><dt class="meta-label">total</dt><dd>{{ fmtMs(metrics.totalTime) }}</dd></div>
+            <div><dt class="meta-label">generación</dt><dd>{{ fmtMs(generationMs()) }}</dd></div>
+            <div><dt class="meta-label">corte</dt><dd>{{ msg().finishReason ?? '—' }}</dd></div>
+            <div class="col-span-2"><dt class="meta-label">modelo</dt><dd class="truncate" [title]="msg().model">{{ msg().provider }} · {{ msg().model }}</dd></div>
             @if (metrics.estimated) {
-            <p class="col-span-full font-sans text-[11px] text-text-muted">~ estimado: el proveedor no devolvió el uso real de tokens.</p>
+            <p class="col-span-full font-sans hint">~ estimado: el proveedor no devolvió el uso real de tokens.</p>
             }
         </dl>
         }

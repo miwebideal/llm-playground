@@ -1,0 +1,17 @@
+<!-- src/app/components/info-tip/info-tip.component.html -->
+
+<button type="button" (click)="toggle($event)" (focus)="show()" (blur)="hide()"
+    [attr.aria-label]="label()" [attr.aria-describedby]="open() ? id : null" [attr.aria-expanded]="open()"
+    class="info-tip-btn" [class.info-tip-warning]="tone() === 'warning'">
+    @if (tone() === 'warning') {
+    <svg lucideTriangleExclamationPoint class="w-3.5 h-3.5"></svg>
+    } @else {
+    <svg lucideInfo class="w-3.5 h-3.5"></svg>
+    }
+</button>
+
+@if (open()) {
+<span #bubble [id]="id" role="tooltip" popover="manual" class="info-tip-bubble animate-fade-in" [style.top.px]="position().top" [style.left.px]="position().left">
+    {{ text() }}
+</span>
+}

@@ -9,13 +9,14 @@ import { BrandMarkComponent } from './brand-mark.component';
 import { GithubIconComponent } from './github-icon.component';
 import { NavIconComponent } from './nav-icon.component';
 import { NAV_ITEMS, REPO_URL } from './nav.constants';
+import { WhatsNewComponent } from './whats-new/whats-new.component';
 
 @Component({
     selector: 'app-shell',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         RouterOutlet, RouterLink, RouterLinkActive,
-        BrandMarkComponent, GithubIconComponent, NavIconComponent,
+        BrandMarkComponent, GithubIconComponent, NavIconComponent, WhatsNewComponent,
         LucideSun, LucideMoon, LucidePin, LucidePinOff
     ],
     templateUrl: './shell.component.html',
@@ -31,6 +32,7 @@ export class ShellComponent {
     readonly pinned = computed(() => this.ui.state().railPinned);
     readonly hovered = signal(false);
     readonly expanded = computed(() => this.pinned() || this.hovered());
+    readonly hasUnseenRelease = this.ui.hasUnseenRelease;
 
     togglePin(): void {
         this.ui.toggle('railPinned');

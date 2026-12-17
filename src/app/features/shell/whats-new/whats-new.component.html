@@ -1,0 +1,31 @@
+<!-- src/app/features/shell/whats-new/whats-new.component.html -->
+
+<button type="button" (click)="toggle()" [attr.aria-expanded]="open()" aria-haspopup="dialog"
+    [attr.aria-label]="'Novedades de la versión ' + version"
+    class="relative w-full flex items-center gap-3 h-10 px-2.5 rounded-xl text-sm text-text-muted hover:text-text-main hover:bg-surface-alt transition-colors whitespace-nowrap cursor-pointer">
+    <svg lucideSparkles class="w-4.5 h-4.5 shrink-0"></svg>
+    @if (ui.hasUnseenRelease()) {
+    <span class="absolute left-6 top-2 w-2 h-2 rounded-full bg-accent ring-2 ring-(--bg-rail)" aria-hidden="true"></span>
+    }
+    <span class="transition-opacity" [class.opacity-0]="!expanded()">Novedades <span class="mono text-[11px]">v{{ version }}</span></span>
+</button>
+
+@if (open()) {
+<div class="fixed inset-0 z-40" (click)="open.set(false)"></div>
+<section role="dialog" aria-label="Novedades"
+    class="fixed z-50 bottom-24 left-[calc(var(--rail-w-open)+0.5rem)] w-80 card shadow-xl p-4 flex flex-col gap-3 animate-scale-in whitespace-normal">
+    <header class="flex items-start gap-2">
+        <div>
+            <p class="item-title">Novedades de la v{{ version }}</p>
+            <p class="meta-label">{{ latestDate }}</p>
+        </div>
+        <button type="button" class="btn-icon w-7 h-7 ml-auto" (click)="open.set(false)" aria-label="Cerrar novedades">
+            <svg lucideX class="w-3.5 h-3.5"></svg>
+        </button>
+    </header>
+    <ul class="flex flex-col gap-2 hint list-disc pl-4">
+        @for (item of latest.items; track $index) { <li>{{ item }}</li> }
+    </ul>
+    <a routerLink="/acerca" (click)="open.set(false)" class="text-xs text-text-main hover:underline underline-offset-2 self-start">Ver todas las versiones</a>
+</section>
+}

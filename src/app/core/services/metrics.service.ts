@@ -22,6 +22,15 @@ export interface RunStats {
 
 export type WinnerCriterion = 'totalTime' | 'ttft' | 'cost' | 'tps';
 
+/** Una pregunta mandada a las dos columnas, con la respuesta de cada una. */
+export interface Turn {
+    /** Id del mensaje del usuario, igual en las dos columnas. */
+    id: string;
+    prompt: string;
+    a: RunStats;
+    b: RunStats;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MetricsService {
 
@@ -66,7 +75,48 @@ export class MetricsService {
 
     statsFor(session: ChatSession): RunStats | null {
         const message = this.lastValidAssistant(session);
-        if (!message) return null;
+        return message ? this.statsOf(session, message) : null;
+    }
+
+    /**
+     * Empareja las preguntas que se mandaron a las dos columnas (comparten el id del mensaje
+     * del usuario) con la respuesta terminada de cada lado. Turnos sin las dos respuestas no entran.
+     */
+    turns(a: ChatSession, b: ChatSession): Turn[] {
+        const repliesB = this.repliesByPrompt(b);
+        const result: Turn[] = [];
+        for (const [promptId, replyA] of this.repliesByPrompt(a)) {
+            const replyB = repliesB.get(promptId);
+            if (!replyB) continue;
+            const statsA = this.statsOf(a, replyA.reply);
+            const statsB = this.statsOf(b, replyB.reply);
+            result.push({ id: promptId, prompt: replyA.prompt, a: statsA, b: statsB });
+        }
+        return result;
+    }
+
+    /** Ganador de un turno; una respuesta con error pierde contra una sin error. */
+    turnWinner(turn: Turn, criterion: WinnerCriterion): 'a' | 'b' | 'tie' | null {
+        if (turn.a.hasError && turn.b.hasError) return null;
+        if (turn.a.hasError) return 'b';
+        if (turn.b.hasError) return 'a';
+        return this.winner(turn.a, turn.b, criterion);
+    }
+
+    private repliesByPrompt(session: ChatSession): Map<string, { prompt: string; reply: Message }> {
+        const replies = new Map<string, { prompt: string; reply: Message }>();
+        let prompt: Message | null = null;
+        for (const message of session.messages) {
+            if (message.role === 'user') {
+                prompt = message;
+            } else if (prompt && !message.isStreaming && !replies.has(prompt.id)) {
+                replies.set(prompt.id, { prompt: prompt.content, reply: message });
+            }
+        }
+        return replies;
+    }
+
+    private statsOf(session: ChatSession, message: Message): RunStats {
         const model = message.model || session.model;
         const provider = message.provider || session.providerId;
         return {

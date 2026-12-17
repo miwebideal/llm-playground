@@ -13,7 +13,7 @@
 
     @if (!log.records().length) {
     <div class="card p-10 text-center flex flex-col items-center gap-2">
-        <p class="font-medium">Todavía no hay corridas</p>
+        <p class="empty-title">Todavía no hay corridas</p>
         <p class="text-sm text-text-muted">Cada respuesta que recibas en el playground suma acá: costo, tokens, TTFT y tokens por segundo.</p>
     </div>
     } @else {
@@ -52,7 +52,7 @@
                 <tbody>
                     @for (row of log.byModel(); track row.key) {
                     <tr>
-                        <td><span class="font-medium">{{ label(row.provider, row.model) }}</span><span class="text-xs text-text-muted ml-1.5">{{ providerName(row.provider) }}</span>
+                        <td><span class="item-title">{{ label(row.provider, row.model) }}</span><span class="item-sub ml-1.5">{{ providerName(row.provider) }}</span>
                             @if (row.errors) { <span class="pill pill-warning ml-1">{{ row.errors }} errores</span> }</td>
                         <td class="mono">{{ row.runs }}</td>
                         <td class="mono">{{ fmtMs(row.avgTtft) }}</td>
@@ -93,6 +93,6 @@
             </table>
         </div>
     </section>
-    <p class="text-xs text-text-muted">~ = tokens estimados porque el proveedor no devolvió el uso. Sin precio en el catálogo, el costo queda en “—”.</p>
+    <p class="hint">~ = tokens estimados porque el proveedor no devolvió el uso. Sin precio en el catálogo, el costo queda en “—”.</p>
     }
 </div>

@@ -5,6 +5,7 @@ import { ChatSession, DEFAULT_SESSION_SETTINGS, Message } from '../models';
 import { ConfigStore } from '../stores/config.store';
 import { ProviderStore } from '../stores/provider.store';
 import { SessionStore, hydrateMessage } from '../stores/session.store';
+import { importTargets } from '../state/session.selectors';
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
@@ -73,9 +74,9 @@ export class ChatImportService {
         return parseChatExport(await file.text());
     }
 
-    /** Reemplaza las columnas en orden (A, B) y ajusta el modo único o dividido. */
+    /** Una sesión va a la ventana de Único; dos, a A y B. Ajusta el modo según cuántas vengan. */
     apply(imported: ImportedSession[]): void {
-        const targets = this.sessionStore.sessions();
+        const targets = importTargets(this.sessionStore.sessions(), imported.length);
         const known = new Set(this.providerStore.providers().map(p => p.id));
 
         imported.forEach(({ providerId, model, ...rest }, index) => {

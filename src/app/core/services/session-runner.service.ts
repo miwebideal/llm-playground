@@ -32,7 +32,6 @@ export class SessionRunnerService {
     private providerStore = inject(ProviderStore);
     private runLog = inject(RunLogStore);
 
-    /** Ejecuta una sesión completa: request, stream, métricas y persistencia. */
     async run(sessionId: string, userContent: string, options: RunOptions = {}): Promise<void> {
         const config = this.configStore.state();
         const session = this.findSession(sessionId);
@@ -75,9 +74,12 @@ export class SessionRunnerService {
         const started = performance.now();
         let ttft = 0;
         let gotFirstToken = false;
+        let signal: AbortSignal | undefined;
 
         try {
-            const response = await this.api.send(provider, session, config, apiMessages);
+            const request = this.api.send(provider, session, config, apiMessages);
+            signal = this.api.signalFor(sessionId);
+            const response = await request;
 
             if (!response.ok) {
                 const error = await this.api.toAppError(response);
@@ -87,7 +89,7 @@ export class SessionRunnerService {
 
             if (config.streamMode) {
                 await this.reader.readStream(response, {
-                    signal: this.api.signalFor(sessionId),
+                    signal,
                     onChunk: chunk => {
                         if (!gotFirstToken && (chunk.content || chunk.reasoning)) {
                             ttft = performance.now() - started;
@@ -127,7 +129,7 @@ export class SessionRunnerService {
             }
             this.fail(sessionId, assistantId, toAppError(error), started);
         } finally {
-            this.api.release(sessionId);
+            this.api.release(sessionId, signal);
             this.sessionStore.updateMessage(sessionId, assistantId, message =>
                 message.isStreaming ? { ...message, isStreaming: false } : message
             );

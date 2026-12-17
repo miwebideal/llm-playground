@@ -1,7 +1,7 @@
 // src/app/features/playground/playground.page.ts
 
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
-import { LucideColumns2, LucideCopy, LucideDownload, LucideFileBraces, LucideFileText, LucideSlidersHorizontal, LucideSquare, LucideUpload } from '@lucide/angular';
+import { LucideColumns2, LucideCopy, LucideDownload, LucideFileBraces, LucideFileText, LucideSettings2, LucideSquare, LucideUpload } from '@lucide/angular';
 import { ChatImportService } from '../../core/services/chat-import.service';
 import { LlmOrchestratorService } from '../../core/services/llm-orchestrator.service';
 import { ModalService } from '../../core/services/modal.service';
@@ -11,14 +11,16 @@ import { ConfigStore } from '../../core/stores/config.store';
 import { ProviderStore } from '../../core/stores/provider.store';
 import { SessionStore } from '../../core/stores/session.store';
 import { UiStore } from '../../core/stores/ui.store';
+import { importTargets } from '../../core/state/session.selectors';
 import { ChatInputComponent } from './chat/chat-input/chat-input.component';
 import { ChatLayoutComponent } from './chat/chat-layout/chat-layout.component';
-import { SettingsDrawerComponent } from './settings-drawer/settings-drawer.component';
+import { SettingsDialogComponent } from './settings-dialog/settings-dialog.component';
+import { SessionBarComponent } from './session-bar/session-bar.component';
 
 @Component({
     selector: 'app-playground-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ChatLayoutComponent, ChatInputComponent, SettingsDrawerComponent, LucideSquare, LucideColumns2, LucideSlidersHorizontal,
+    imports: [ChatLayoutComponent, ChatInputComponent, SessionBarComponent, SettingsDialogComponent,LucideSquare, LucideColumns2, LucideSettings2,
         LucideDownload, LucideFileBraces, LucideFileText, LucideCopy, LucideUpload
     ],
     templateUrl: './playground.page.html',
@@ -37,7 +39,7 @@ export class PlaygroundPage {
     readonly ui = inject(UiStore);
 
     readonly split = computed(() => this.configStore.state().isCompareMode);
-    readonly drawerOpen = computed(() => this.ui.state().drawerOpen);
+    readonly settingsOpen = computed(() => this.ui.state().settingsOpen);
     readonly exportOpen = signal(false);
     readonly includeReasoning = computed(() => this.configStore.state().includeReasoningExport);
 
@@ -65,7 +67,7 @@ export class PlaygroundPage {
 
         try {
             const sessions = await this.importService.read(file);
-            const overwrites = this.sessionStore.sessions().slice(0, sessions.length).some(s => s.messages.length);
+            const overwrites = importTargets(this.sessionStore.sessions(), sessions.length).some(s => s.messages.length);
             if (overwrites) {
                 const confirmed = await this.modal.confirm({
                     title: 'Importar conversación',

@@ -24,11 +24,24 @@
     <section class="card p-5 flex gap-3 items-start">
         <svg lucideShieldCheck class="w-5 h-5 text-success shrink-0 mt-0.5"></svg>
         <div class="text-sm text-text-muted leading-relaxed">
-            <p class="text-text-main font-medium mb-1">Cómo se guardan tus keys</p>
+            <h2 class="panel-title mb-1">Cómo se guardan tus keys</h2>
             <p>En el navegador se cifran con AES-GCM usando una clave no exportable guardada en IndexedDB. Eso evita lecturas casuales,
             pero no protege ante XSS o alguien con acceso a tu perfil del navegador. Las requests van directo al proveedor:
             <a routerLink="/claves" class="text-text-main underline underline-offset-2">ver Claves</a>.</p>
         </div>
+    </section>
+
+    <!-- RELEASES -->
+    <section class="card p-5 flex flex-col gap-4" aria-labelledby="novedades">
+        <h2 id="novedades" class="panel-title">Novedades</h2>
+        @for (release of releases; track release.version) {
+        <div class="flex flex-col gap-1.5">
+            <p><span class="item-title">v{{ release.version }}</span> <span class="item-sub">· {{ release.date }}</span></p>
+            <ul class="list-disc pl-4 text-sm text-text-muted">
+                @for (item of release.items; track $index) { <li>{{ item }}</li> }
+            </ul>
+        </div>
+        }
     </section>
 
     <p class="text-xs text-text-muted">¿Encontraste un bug o tenés una propuesta? Abrí un issue en el repositorio o escribinos desde la web.</p>

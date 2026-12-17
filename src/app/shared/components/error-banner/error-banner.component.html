@@ -5,7 +5,7 @@
     <div class="flex items-start gap-2">
         <svg lucideCircleAlert class="w-4 h-4 shrink-0 mt-0.5 text-error"></svg>
         <div class="flex-1 min-w-0">
-            <p class="font-semibold text-error">{{ meta().title }}</p>
+            <p class="item-title text-error">{{ meta().title }}</p>
             <p class="text-text-main wrap-break-word whitespace-pre-wrap">{{ error().message }}</p>
 
             @if (error().hint) {
@@ -18,7 +18,7 @@
             @if (error().providerMessage && error().providerMessage !== error().message) {
             <details class="mt-1">
                 <summary class="text-xs text-text-muted cursor-pointer select-none hover:text-text-main">Ver detalle del proveedor</summary>
-                <pre class="mt-1 whitespace-pre-wrap wrap-break-word text-[11px] text-text-muted">{{ error().providerMessage }}</pre>
+                <pre class="mt-1 whitespace-pre-wrap wrap-break-word hint">{{ error().providerMessage }}</pre>
             </details>
             }
         </div>

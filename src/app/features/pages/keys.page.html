@@ -4,7 +4,7 @@
     <header>
         <h1 class="page-title">Claves</h1>
         <p class="page-sub">
-            Tus keys se cifran con AES-GCM en este navegador y nunca pasan por un servidor nuestro.
+            Tus keys se cifran con AES-GCM y no salen de tu navegador.
             {{ configured() }} de {{ store.providers().length }} configuradas.
         </p>
     </header>
@@ -22,13 +22,13 @@
             <div class="flex items-center gap-3 flex-wrap">
                 <span class="w-2 h-2 rounded-full shrink-0"
                     [class.bg-success]="source(provider) !== 'none'" [class.bg-border-strong]="source(provider) === 'none'"></span>
-                <span class="font-medium text-sm w-28">{{ provider.name }}</span>
+                <span class="item-title w-32">{{ provider.name }}</span>
 
                 @if (source(provider) === 'browser') {
                 <span class="mono text-xs text-text-muted">{{ mask(provider.apiToken) }}</span>
                 <span class="pill ml-auto"><svg lucideLock class="w-3 h-3"></svg> cifrada</span>
                 } @else {
-                <span class="text-xs text-text-muted">sin key</span>
+                <span class="item-sub">sin key</span>
                 <span class="ml-auto"></span>
                 }
 
@@ -41,9 +41,13 @@
                         <svg lucideTrash2 class="w-3.5 h-3.5"></svg>
                     </button>
                     }
-                    <button type="button" class="link-btn px-2" (click)="startEdit(provider)">
-                        {{ source(provider) === 'browser' ? 'Reemplazar' : 'Agregar' }}
+                    @if (source(provider) === 'browser') {
+                    <button type="button" class="link-btn px-2" (click)="startEdit(provider)">Reemplazar</button>
+                    } @else {
+                    <button type="button" class="btn" (click)="startEdit(provider)" [attr.aria-label]="'Agregar key de ' + provider.name">
+                        <svg lucidePlus class="w-3.5 h-3.5"></svg> Agregar
                     </button>
+                    }
                 </span>
             </div>
 

@@ -14,11 +14,36 @@ function createStore(): SessionStore {
 describe('SessionStore', () => {
     afterEach(() => localStorage.clear());
 
-    it('crea las sesiones por defecto si no hay datos', () => {
+    const byId = (store: SessionStore, id: string) => store.sessions().find(s => s.id === id)!;
+
+    it('crea Único (sin modelo), A y B si no hay datos', () => {
         localStorage.clear();
         const store = createStore();
-        expect(store.sessions().length).toBe(2);
-        expect(store.sessions()[0].model).toBe('gpt-6-luna');
+        expect(store.sessions().map(s => s.id)).toEqual(['session-single', 'session-a', 'session-b']);
+        expect(byId(store, 'session-single').model).toBe('');
+        expect(byId(store, 'session-a').model).toBe('gpt-6-luna');
+    });
+
+    it('migra lo guardado antes de separar modos: A y B se conservan y Único arranca vacío', () => {
+        localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify([
+            { id: 'session-a', name: 'A', providerId: 'openai', model: 'gpt-4o', messages: [{ id: 'm1', role: 'user', content: 'hola' }] },
+            { id: 'session-b', name: 'B', providerId: 'deepinfra', model: 'x', messages: [] }
+        ]));
+        const store = createStore();
+        expect(byId(store, 'session-a').messages.length).toBe(1);
+        expect(byId(store, 'session-b').providerId).toBe('deepinfra');
+        expect(byId(store, 'session-single').messages.length).toBe(0);
+        expect(byId(store, 'session-single').model).toBe('');
+    });
+
+    it('ids viejos o desconocidos se asignan a A y B por posición', () => {
+        localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify([
+            { id: 'vieja-1', name: 'A', providerId: 'openai', model: 'gpt-4o', messages: [] },
+            { id: 'vieja-2', name: 'B', providerId: 'groq', model: 'y', messages: [] }
+        ]));
+        const store = createStore();
+        expect(byId(store, 'session-a').model).toBe('gpt-4o');
+        expect(byId(store, 'session-b').providerId).toBe('groq');
     });
 
     it('migra error string a AppError', () => {
@@ -30,7 +55,7 @@ describe('SessionStore', () => {
             messages: [{ id: 'm1', role: 'assistant', content: 'x', error: 'falló', timestamp: new Date().toISOString() }]
         }]));
 
-        const message = createStore().sessions()[0].messages[0];
+        const message = byId(createStore(), 'session-a').messages[0];
         expect(message.error?.type).toBe('unknown');
         expect(message.error?.message).toBe('falló');
     });
@@ -47,7 +72,7 @@ describe('SessionStore', () => {
             ]
         }]));
 
-        const session = createStore().sessions()[0];
+        const session = byId(createStore(), 'session-a');
         expect(session.messages.length).toBe(1);
         expect(session.messages[0].timestamp instanceof Date).toBe(true);
         expect(session.messages[0].isStreaming).toBe(false);
@@ -70,6 +95,6 @@ describe('SessionStore', () => {
         store.addMessage('session-a', { id: '3', role: 'user', content: 'c', timestamp: new Date() });
 
         store.truncateMessagesFrom('session-a', 0);
-        expect(store.sessions()[0].messages.map(m => m.id)).toEqual(['1']);
+        expect(byId(store, 'session-a').messages.map(m => m.id)).toEqual(['1']);
     });
 });

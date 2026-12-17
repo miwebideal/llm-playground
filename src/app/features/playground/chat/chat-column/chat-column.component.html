@@ -1,16 +1,24 @@
 <!-- src/app/features/playground/chat/chat-column/chat-column.component.html -->
 
-<section class="card h-full flex flex-col min-w-0 relative overflow-hidden" [attr.aria-label]="'Chat con ' + label()">
+<section class="card column-accent h-full flex flex-col min-w-0 relative overflow-hidden" [class.model-a]="index() === 0"
+    [class.model-b]="index() !== 0" [attr.aria-label]="'Chat con ' + label()">
 
     <!-- HEADER -->
-    <button type="button" (click)="openSettings()"
-        class="flex items-center gap-2 px-3.5 py-2.5 border-b border-border-base text-left hover:bg-surface-alt transition-colors cursor-pointer shrink-0">
-        <span class="w-2 h-2 rounded-sm shrink-0" [style.background]="color()"></span>
-        <span class="text-sm font-medium truncate">{{ label() }}</span>
-        <span class="text-xs text-text-muted truncate">{{ providerLabel() }}</span>
-        @if (!ready().ready) { <span class="pill pill-warning">{{ ready().reason }}</span> }
-        <svg lucideChevronDown class="w-4 h-4 ml-auto text-text-muted shrink-0"></svg>
-    </button>
+    <div class="relative shrink-0 z-20" data-column-header>
+        <button type="button" (click)="quickOpen.set(!quickOpen())" [attr.aria-expanded]="quickOpen()" [attr.aria-controls]="'quick-' + session().id"
+            class="w-full flex items-center gap-2 px-3.5 py-2.5 border-b border-border-base text-left hover:bg-surface-alt transition-colors cursor-pointer">
+            <span class="w-2 h-2 rounded-sm shrink-0 bg-(--model)"></span>
+            <span class="item-title truncate">{{ label() }}</span>
+            <span class="item-sub truncate">{{ providerLabel() }}</span>
+            @if (!ready().ready) { <span class="pill pill-warning">{{ ready().reason }}</span> }
+            <svg lucideChevronDown class="w-4 h-4 ml-auto text-text-muted shrink-0 transition-transform" [class.rotate-180]="quickOpen()"></svg>
+        </button>
+
+        @if (quickOpen()) {
+        <app-column-quick-settings [id]="'quick-' + session().id" class="absolute inset-x-0 top-full shadow-lg"
+            [session]="session()" (openFull)="openSettings()"></app-column-quick-settings>
+        }
+    </div>
 
     @if (retirement(); as gone) {
     <div role="alert" class="flex flex-wrap items-center gap-2 px-3.5 py-2 text-xs bg-warning-bg text-warning-text shrink-0">
@@ -29,10 +37,18 @@
             <span class="w-11 h-11 rounded-2xl bg-surface-alt flex items-center justify-center text-text-muted">
                 <svg lucideMessageSquare class="w-5 h-5"></svg>
             </span>
+            @if (session().model) {
             <div>
-                <p class="font-medium">Probá {{ label() }}</p>
+                <p class="empty-title">Probá {{ label() }}</p>
                 <p class="text-sm text-text-muted mt-0.5">Mandá un mensaje y vas a ver latencia, velocidad y costo real.</p>
             </div>
+            } @else {
+            <div>
+                <p class="empty-title">Elegí un modelo</p>
+                <p class="text-sm text-text-muted mt-0.5">Para empezar, elegí proveedor y modelo de esta ventana.</p>
+            </div>
+            <button type="button" class="btn btn-primary" (click)="quickOpen.set(true); $event.stopPropagation()">Elegir modelo</button>
+            }
         </div>
         }
 

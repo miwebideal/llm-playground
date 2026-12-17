@@ -1,5 +1,4 @@
 // src/app/core/models/api.model.ts
-// Tipos del formato OpenAI-compatible (todos los proveedores usan este endpoint).
 
 export interface ApiMessage {
     role: 'system' | 'user' | 'assistant';

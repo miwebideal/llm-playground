@@ -8,14 +8,16 @@ import { MarkdownComponent } from '../../shared/components/markdown/markdown.com
 import { ErrorBannerComponent } from '../../shared/components/error-banner/error-banner.component';
 import { CodeCopyDirective } from '../../directives/code-copy.directive';
 import { formatMs } from '../../utils/format.utils';
-import { LucideBrain, LucideChevronDown, LucideCopy, LucidePlay, LucideTrash } from '@lucide/angular';
+import { HELP } from '../../constants/help.constants';
+import { InfoTipComponent } from '../info-tip/info-tip.component';
+import { LucideBrain, LucideChevronDown, LucideCopy, LucidePlay, LucideTrash2 } from '@lucide/angular';
 
 @Component({
     selector: 'app-chat-message',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
-        MarkdownComponent, ErrorBannerComponent, CodeCopyDirective,
-        LucideCopy, LucideTrash, LucideBrain, LucideChevronDown, LucidePlay
+        MarkdownComponent, ErrorBannerComponent, CodeCopyDirective, InfoTipComponent,
+        LucideCopy, LucideTrash2, LucideBrain, LucideChevronDown, LucidePlay
     ],
     templateUrl: './chat-message.component.html'
 })
@@ -32,6 +34,7 @@ export class ChatMessageComponent {
     readonly showDetail = signal(false);
     private detail = viewChild<ElementRef<HTMLElement>>('detail');
     readonly fmtMs = formatMs;
+    readonly help = HELP;
 
     readonly isUser = computed(() => this.msg().role === 'user');
     readonly isInterrupted = computed(() => {

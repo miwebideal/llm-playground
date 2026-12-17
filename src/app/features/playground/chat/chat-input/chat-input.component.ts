@@ -13,15 +13,14 @@ import { SessionStore } from '../../../../core/stores/session.store';
 import { activeSessions } from '../../../../core/state/session.selectors';
 import { estimateContextTokens, estimateTokens } from '../../../../utils/token.utils';
 import { MAX_IMAGES, toImageDataUrl } from '../../../../utils/image.utils';
-import { SessionBarComponent } from '../../session-bar/session-bar.component';
 
-import { LucideEraser, LucideRotateCcw, LucideSquare, LucideX, LucideArrowUp, LucideZap, LucideMaximize, LucideMinimize, LucideImagePlus } from '@lucide/angular';
+import { LucideTrash2, LucideRotateCcw, LucideSquare, LucideX, LucideArrowUp, LucideMessageSquareText, LucideMaximize, LucideMinimize, LucideImagePlus } from '@lucide/angular';
 
 @Component({
     selector: 'app-chat-input',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TextareaAutosizeDirective, SessionBarComponent, LucideEraser, LucideRotateCcw, LucideSquare,
-        LucideX, LucideArrowUp, LucideZap, LucideMaximize, LucideMinimize, LucideImagePlus],
+    imports: [TextareaAutosizeDirective, LucideTrash2, LucideRotateCcw, LucideSquare,
+        LucideX, LucideArrowUp, LucideMessageSquareText, LucideMaximize, LucideMinimize, LucideImagePlus],
     templateUrl: './chat-input.component.html'
 })
 export class ChatInputComponent {

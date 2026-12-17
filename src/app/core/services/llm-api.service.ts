@@ -86,7 +86,9 @@ export class LlmApiService {
         return this.controllers.get(sessionId)?.signal;
     }
 
-    release(sessionId: string): void {
+    /** Con `signal`, sólo suelta el controlador si sigue siendo el de esa corrida y no uno más nuevo. */
+    release(sessionId: string, signal?: AbortSignal): void {
+        if (signal && this.controllers.get(sessionId)?.signal !== signal) return;
         this.controllers.delete(sessionId);
     }
 

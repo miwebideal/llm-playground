@@ -126,8 +126,6 @@ export class LlmOrchestratorService {
         }
 
         this._isLoading.set(true);
-        this.sessionStore.updateMessage(sessionId, messageId, message => ({ ...message, isStreaming: true, error: undefined }));
-
         try {
             await this.runner.run(sessionId, CONTINUE_PROMPT, { existingMessageId: messageId });
         } finally {
