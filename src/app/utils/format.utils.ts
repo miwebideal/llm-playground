@@ -19,9 +19,17 @@ export function formatTokens(value: number | null | undefined): string {
     return String(value);
 }
 
+const MEBI = 1_048_576;
+const KIBI = 1024;
+
+/** Los proveedores usan potencias de 2 (1.048.576 = "1M", 262.144 = "256k") o decimales (1.050.000 = "1.05M"). */
 export function formatContext(value: number | undefined): string | null {
     if (!value) return null;
-    return value >= 1_000_000 ? `${value / 1_000_000}M` : `${Math.round(value / 1000)}k`;
+    const mebis = Math.round(value / MEBI);
+    if (mebis >= 1 && Math.abs(value - mebis * MEBI) <= 1) return `${mebis}M`;
+    if (value >= 1_000_000) return `${parseFloat((value / 1_000_000).toFixed(2))}M`;
+    if (value % 1000 !== 0 && value % KIBI === 0) return `${value / KIBI}k`;
+    return `${Math.round(value / 1000)}k`;
 }
 
 /** `sk-proj-abc…wxyz` → `sk-p••••wxyz`. Nunca muestra la key completa. */

@@ -1,24 +1,17 @@
 <!-- src/app/features/playground/session-bar/session-bar.component.html -->
 
-<div class="border-b border-border-base">
-    <div class="flex items-center gap-x-4 gap-y-1 flex-wrap px-3.5 py-2 mono text-[11px] text-text-muted">
-        <span>sesión <b class="font-medium text-text-main">{{ fmtCost(runLog.sessionTotals().cost) }}</b></span>
-        <span>{{ runLog.sessionTotals().runs }} runs</span>
-        <span>{{ fmtTokens(runLog.sessionTotals().tokens) }} tok</span>
-        @if (fastest(); as fast) {
-        <span>más rápido <b class="font-medium text-success">{{ fast.label }}</b></span>
-        }
-        @if (lanes().length) {
-        <button type="button" (click)="open.set(!open())" [attr.aria-expanded]="open()"
-            class="ml-auto inline-flex items-center gap-1 font-sans text-xs text-text-main hover:underline underline-offset-2 cursor-pointer">
-            {{ open() ? 'Ocultar' : 'Resumen' }}
-            <svg lucideChevronDown class="w-3.5 h-3.5 transition-transform" [class.rotate-180]="open()"></svg>
-        </button>
-        }
-    </div>
+@if (lanes().length) {
+<section class="card overflow-hidden" aria-label="Resumen de la charla">
 
-    @if (open() && lanes().length) {
-    <div class="px-3.5 pb-3 pt-1 flex flex-col gap-2 animate-fade-in">
+    <!-- DETAIL -->
+    @if (open()) {
+    <div class="max-h-[40dvh] overflow-y-auto px-3.5 pt-3 pb-2 flex flex-col gap-3 border-b border-border-base animate-fade-in">
+        <div class="flex items-center gap-1">
+            <span class="panel-title">Tiempos</span>
+            <app-info-tip [text]="help.lanes" label="Cómo leer las barras"></app-info-tip>
+            @if (cheapest(); as cheap) { <span class="pill pill-success ml-2">más barato: {{ cheap.label }}</span> }
+            <button type="button" class="chip ml-auto" (click)="copy()"><svg lucideCopy class="w-3 h-3"></svg> Copiar</button>
+        </div>
         <div class="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] gap-x-3 gap-y-2 items-center text-xs">
             @for (lane of lanes(); track lane.sessionId) {
             <span class="truncate flex items-center gap-2">
@@ -27,14 +20,66 @@
             <div class="bar-track" role="img" [attr.aria-label]="'Primer token ' + fmtMs(lane.ttft) + ', total ' + fmtMs(lane.totalTime)">
                 <div class="absolute inset-y-0 rounded" [style.left.%]="lane.offset" [style.width.%]="lane.width" [style.background]="lane.color"></div>
             </div>
-            <span class="mono text-[11px] text-text-muted whitespace-nowrap">{{ fmtMs(lane.totalTime) }} · {{ lane.tps?.toFixed(0) ?? '—' }} t/s · {{ lane.costLabel ?? '—' }}</span>
+            <span class="metric-line whitespace-nowrap">{{ fmtMs(lane.totalTime) }} · {{ lane.tps?.toFixed(0) ?? '—' }} t/s · {{ lane.costLabel ?? '—' }}</span>
             }
         </div>
-        <div class="flex flex-wrap items-center gap-3 text-[11px] text-text-muted">
-            <span>Cada barra arranca en el primer token y termina con la respuesta completa.</span>
-            @if (cheapest(); as cheap) { <span class="pill pill-success">más barato: {{ cheap.label }}</span> }
-            <button type="button" class="chip ml-auto" (click)="copy()"><svg lucideCopy class="w-3 h-3"></svg> Copiar</button>
+
+        <!-- TURNS -->
+        @if (turnRows().length) {
+        <div class="flex flex-col gap-2 pt-3 border-t border-border-base">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span class="panel-title flex items-center gap-1">Por turno <app-info-tip [text]="help.turns" label="Cómo se elige el ganador de cada turno"></app-info-tip></span>
+                <span class="metric-line" [attr.aria-label]="'A ganó ' + score().a + ', B ganó ' + score().b">
+                    <b class="text-(--model-a-text)!">A {{ score().a }}</b> – <b class="text-(--model-b-text)!">{{ score().b }} B</b>
+                </span>
+                <div class="segmented ml-auto" role="group" aria-label="Criterio para elegir ganador">
+                    @for (item of criteria; track item.id) {
+                    <button type="button" [class.on]="criterion() === item.id" [attr.aria-pressed]="criterion() === item.id"
+                        (click)="criterion.set(item.id)">{{ item.label }}</button>
+                    }
+                </div>
+            </div>
+            <table class="w-full text-xs table-fixed">
+                <thead class="sr-only"><tr><th>Pregunta</th><th>A</th><th>B</th><th>Ganó</th></tr></thead>
+                <tbody>
+                    @for (row of turnRows(); track row.id) {
+                    <tr class="hover:bg-surface-alt cursor-pointer" (click)="jumpTo(row.id)" title="Ir a esta pregunta">
+                        <td class="py-1.5 px-1 truncate"><span class="mono text-text-muted mr-1.5">{{ row.number }}</span>{{ row.prompt }}</td>
+                        <td class="w-24 py-1.5 px-1 mono text-right" [class.font-medium]="row.winner === 'a'" [class.text-text-muted]="row.winner !== 'a'">{{ row.a }}</td>
+                        <td class="w-24 py-1.5 px-1 mono text-right" [class.font-medium]="row.winner === 'b'" [class.text-text-muted]="row.winner !== 'b'">{{ row.b }}</td>
+                        <td class="w-16 py-1.5 px-1 text-right">
+                            @switch (row.winner) {
+                            @case ('a') { <span class="pill model-a bg-(--model-bg) text-(--model-text)">A</span> }
+                            @case ('b') { <span class="pill model-b bg-(--model-bg) text-(--model-text)">B</span> }
+                            @case ('tie') { <span class="pill">empate</span> }
+                            @default { <span class="pill">—</span> }
+                            }
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
         </div>
+        }
     </div>
     }
-</div>
+
+    <!-- STRIP -->
+    <button type="button" (click)="open.set(!open())" [attr.aria-expanded]="open()"
+        class="w-full flex items-center gap-x-4 gap-y-1 flex-wrap px-3.5 py-2 text-left hover:bg-surface-alt transition-colors cursor-pointer">
+        <span class="metric-line">
+            <span>chat <b>{{ fmtCost(totals().cost) }}</b></span>
+            <span>{{ totals().replies }} {{ totals().replies === 1 ? 'respuesta' : 'respuestas' }}</span>
+            <span>{{ fmtTokens(totals().tokens) }} tok</span>
+            @if (fastest(); as fast) { <span>más rápido <b class="text-success!">{{ fast.label }}</b></span> }
+            @if (turnRows().length > 1) {
+            <span>turnos <b class="text-(--model-a-text)!">A {{ score().a }}</b> – <b class="text-(--model-b-text)!">{{ score().b }} B</b></span>
+            }
+        </span>
+        <span class="ml-auto inline-flex items-center gap-1 text-xs text-text-main">
+            {{ open() ? 'Ocultar' : 'Resumen' }}
+            <svg lucideChevronUp class="w-3.5 h-3.5 transition-transform" [class.rotate-180]="open()"></svg>
+        </span>
+    </button>
+</section>
+}

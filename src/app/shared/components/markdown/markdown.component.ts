@@ -44,18 +44,14 @@ export class MarkdownComponent implements OnDestroy {
     private scheduleRender(): void {
         if (this.frame !== null) return;
 
-        if (this.usesAnimationFrame) {
-            this.frame = requestAnimationFrame(() => {
-                this.frame = null;
-                this.html.set(this.md.parse(this.latestContent));
-            });
-            return;
-        }
-
-        this.frame = setTimeout(() => {
+        const render = () => {
             this.frame = null;
-            this.html.set(this.md.parse(this.latestContent));
-        }, 16) as unknown as number;
+            this.html.set(this.md.parse(this.latestContent, false));
+        };
+
+        this.frame = this.usesAnimationFrame
+            ? requestAnimationFrame(render)
+            : setTimeout(render, 16) as unknown as number;
     }
 
     private cancelScheduledRender(): void {

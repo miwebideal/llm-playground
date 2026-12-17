@@ -38,9 +38,9 @@ export interface ModelDefinition {
     contextWindow?: number;
     maxOutput?: number;
     pricing?: ModelPricing;
-    /** Parámetros, ej. { total: '1.4T', active: '48B' } para MoE. */
-    params?: { total?: string; active?: string };
     /** Modelos viejos que se mantienen por compatibilidad pero no se recomiendan. */
     legacy?: boolean;
+    /** Fecha (YYYY-MM-DD) en que se sumó al catálogo; durante un tiempo se marca como nuevo. */
+    addedAt?: string;
     status?: ModelStatus;
 }

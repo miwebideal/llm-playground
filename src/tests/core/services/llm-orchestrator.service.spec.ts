@@ -172,24 +172,24 @@ describe('LlmOrchestratorService', () => {
     });
 
     it('no duplica el mensaje del usuario en el historial enviado', async () => {
-        const harness = setup([readySession('session-a')]);
+        const harness = setup([readySession('session-single')]);
         harness.reader.readStream.mockResolvedValue(undefined);
 
         await harness.orchestrator.sendMessage('prompt');
-        const userMessage = sessionMessages(harness.store, 'session-a')[0];
+        const userMessage = sessionMessages(harness.store, 'session-single')[0];
         const history = harness.builder.build.mock.calls[0][3] as Message[];
         expect(history.some(message => message.id === userMessage.id)).toBe(false);
     });
 
     it('guarda error tipado sin contaminar el contenido', async () => {
         const error: AppError = { type: 'auth', message: 'API key inválida', retryable: false };
-        const harness = setup([readySession('session-a')]);
+        const harness = setup([readySession('session-single')]);
         harness.api.send.mockResolvedValue(new Response('', { status: 401 }));
         harness.api.toAppError.mockResolvedValue(error);
 
         await harness.orchestrator.sendMessage('prompt');
 
-        const assistant = sessionMessages(harness.store, 'session-a')[1];
+        const assistant = sessionMessages(harness.store, 'session-single')[1];
         expect(assistant.error?.type).toBe('auth');
         expect(assistant.content).toBe('');
         expect(assistant.finishReason).toBe('error');
@@ -197,7 +197,7 @@ describe('LlmOrchestratorService', () => {
     });
 
     it('al detener conserva lo recibido, marca stopped y estima tokens', async () => {
-        const harness = setup([readySession('session-a')]);
+        const harness = setup([readySession('session-single')]);
         harness.reader.readStream.mockImplementation(async (_response: Response, options: { onChunk: (chunk: StreamChunk) => void }) => {
             options.onChunk({ content: 'parcial', reasoning: '' });
             throw { type: 'aborted', message: 'detenido', retryable: true } satisfies AppError;
@@ -205,7 +205,7 @@ describe('LlmOrchestratorService', () => {
 
         await harness.orchestrator.sendMessage('prompt');
 
-        const assistant = sessionMessages(harness.store, 'session-a')[1];
+        const assistant = sessionMessages(harness.store, 'session-single')[1];
         expect(assistant.content).toBe('parcial');
         expect(assistant.finishReason).toBe('stopped');
         expect(assistant.isStreaming).toBe(false);
@@ -214,7 +214,7 @@ describe('LlmOrchestratorService', () => {
     });
 
     it('en modo no-stream usa el cuerpo completo y su usage', async () => {
-        const harness = setup([readySession('session-a')], { streamMode: false });
+        const harness = setup([readySession('session-single')], { streamMode: false });
         harness.api.send.mockResolvedValue(new Response(JSON.stringify({
             choices: [{ message: { content: 'respuesta completa' }, finish_reason: 'stop' }],
             usage: { prompt_tokens: 7, completion_tokens: 9 }
@@ -222,7 +222,7 @@ describe('LlmOrchestratorService', () => {
 
         await harness.orchestrator.sendMessage('prompt');
 
-        const assistant = sessionMessages(harness.store, 'session-a')[1];
+        const assistant = sessionMessages(harness.store, 'session-single')[1];
         expect(assistant.content).toBe('respuesta completa');
         expect(assistant.metrics?.tokensIn).toBe(7);
         expect(assistant.metrics?.tokensOut).toBe(9);

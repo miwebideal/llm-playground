@@ -11,7 +11,10 @@ import { SessionStore } from '../../../../core/stores/session.store';
 import { UiStore } from '../../../../core/stores/ui.store';
 import { sessionReadiness } from '../../../../core/state/session.selectors';
 import { providerName } from '../../../../constants/providers.constants';
+import { ModalService } from '../../../../core/services/modal.service';
+import { SessionConfigService } from '../../../../core/services/session-config.service';
 import { LucideMessageSquare, LucideArrowDown, LucideChevronDown } from '@lucide/angular';
+import { ColumnQuickSettingsComponent } from '../column-quick-settings/column-quick-settings.component';
 
 const PIN_THRESHOLD_PX = 48;
 const FOLLOW_WINDOW_MS = 600;
@@ -19,8 +22,12 @@ const FOLLOW_WINDOW_MS = 600;
 @Component({
     selector: 'app-chat-column',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ChatMessageComponent, LucideMessageSquare, LucideArrowDown, LucideChevronDown],
-    templateUrl: './chat-column.component.html'
+    imports: [ChatMessageComponent, ColumnQuickSettingsComponent, LucideMessageSquare, LucideArrowDown, LucideChevronDown],
+    templateUrl: './chat-column.component.html',
+    host: {
+        '(document:keydown.escape)': 'closeQuick()',
+        '(document:click)': 'onDocumentClick($event)'
+    }
 })
 export class ChatColumnComponent {
 
@@ -36,8 +43,13 @@ export class ChatColumnComponent {
     private configStore = inject(ConfigStore);
     private registry = inject(ModelRegistryService);
     private ui = inject(UiStore);
+    private modal = inject(ModalService);
+    private sessionConfig = inject(SessionConfigService);
+    private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    readonly color = computed(() => this.index() === 0 ? 'var(--model-a)' : 'var(--model-b)');
+    /** Desplegable de la cabecera con proveedor, modelo y temperatura. */
+    readonly quickOpen = signal(false);
+
     readonly label = computed(() => this.session().model ? this.registry.resolve(this.session()).label : 'Elegí un modelo');
     readonly providerLabel = computed(() => providerName(this.session().providerId));
     readonly ready = computed(() => sessionReadiness(this.session(), this.providerStore.providers()));
@@ -45,7 +57,19 @@ export class ChatColumnComponent {
     readonly retirement = computed(() => this.registry.retirement(this.session().providerId, this.session().model));
 
     useModel(modelId: string): void {
-        this.sessionStore.updateSession(this.session().id, { model: modelId, tokenLimitOverride: undefined });
+        void this.sessionConfig.apply(this.session().id, { model: modelId, tokenLimitOverride: undefined });
+    }
+
+    closeQuick(): void {
+        if (!this.modal.isOpen()) this.quickOpen.set(false);
+    }
+
+    onDocumentClick(event: Event): void {
+        if (!this.quickOpen() || this.modal.isOpen()) return;
+        // Responder la confirmación de chat nuevo no cuenta como clic afuera.
+        if ((event.target as Element | null)?.closest?.('app-modal')) return;
+        const header = this.host.nativeElement.querySelector('[data-column-header]');
+        if (header && !header.contains(event.target as Node)) this.quickOpen.set(false);
     }
 
     readonly pinnedToBottom = signal(true);
@@ -127,8 +151,9 @@ export class ChatColumnComponent {
     }
 
     openSettings(): void {
+        this.quickOpen.set(false);
         this.configStore.update('activeSessionId', this.session().id);
-        this.ui.set('drawerOpen', true);
+        this.ui.set('settingsOpen', true);
     }
 
     deleteMessage(messageId: string): void {

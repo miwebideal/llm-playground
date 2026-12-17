@@ -28,6 +28,7 @@
             }
 
             <div class="mt-auto flex flex-col gap-1">
+                <app-whats-new [expanded]="expanded()"></app-whats-new>
                 <button type="button" (click)="theme.toggle()" [attr.aria-label]="theme.isDark() ? 'Tema claro' : 'Tema oscuro'"
                     class="flex items-center gap-3 h-10 px-2.5 rounded-xl text-sm text-text-muted hover:text-text-main hover:bg-surface-alt transition-colors whitespace-nowrap cursor-pointer">
                     @if (theme.isDark()) { <svg lucideSun class="w-4.5 h-4.5 shrink-0"></svg> }
@@ -74,7 +75,11 @@
             {{ item.label }}
         </a>
         }
-        <a routerLink="/acerca" routerLinkActive="text-text-main!" class="flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] text-text-muted">
+        <a routerLink="/acerca" routerLinkActive="text-text-main!" class="relative flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] text-text-muted"
+            [attr.aria-label]="hasUnseenRelease() ? 'Acerca: hay novedades' : null">
+            @if (hasUnseenRelease()) {
+            <span class="absolute top-2 left-1/2 ml-2 w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+            }
             <img src="miwebideal.png" alt="" class="w-4.5 h-4.5 dark:invert" width="18" height="18">
             Acerca
         </a>

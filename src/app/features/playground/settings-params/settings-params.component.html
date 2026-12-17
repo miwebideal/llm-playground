@@ -1,59 +1,79 @@
 <!-- src/app/features/playground/settings-params/settings-params.component.html -->
 
-@if (session(); as current) {
 <div class="flex flex-col gap-3.5">
 
     <div class="flex items-center justify-between">
         <label class="row-toggle">
-            <span class="panel-title">Parámetros</span>
-            <app-toggle [checked]="current.useParams" (checkedChange)="update('useParams', $event)"></app-toggle>
+            <span class="panel-title flex items-center gap-1">Parámetros <app-info-tip [text]="help.useParams" label="Qué hace Parámetros"></app-info-tip></span>
+            <app-toggle [checked]="session().useParams" (checkedChange)="update('useParams', $event)"></app-toggle>
         </label>
         <button type="button" (click)="reset()" class="chip"><svg lucideRotateCcw class="w-3 h-3"></svg> Reset</button>
     </div>
 
-    @if (current.useParams) {
+    @if (session().useParams) {
     <div class="flex flex-col gap-3.5 animate-fade-in">
-        <div class="field" [class.opacity-50]="!capabilities()?.temperature">
-            <div class="flex justify-between label-base"><label for="p-temp">Temperature</label><span class="mono text-text-main">{{ current.temperature }}</span></div>
-            <input id="p-temp" type="range" class="range" min="0" max="2" step="0.1" [value]="current.temperature"
-                (input)="onNumber('temperature', $event)" [disabled]="!capabilities()?.temperature">
+        <div class="field" [class.opacity-60]="!capabilities().temperature">
+            <div class="flex items-center gap-1 label-base">
+                <label for="p-temp">Temperature</label>
+                <app-info-tip [text]="help.temperature" label="Qué es temperature"></app-info-tip>
+                @if (!capabilities().temperature) { <app-info-tip tone="warning" [text]="unsupported" label="Temperature no admitida"></app-info-tip> }
+                <span class="mono text-text-main ml-auto">{{ session().temperature }}</span>
+            </div>
+            <input id="p-temp" type="range" class="range" min="0" max="2" step="0.1" [value]="session().temperature"
+                (input)="onNumber('temperature', $event)" [disabled]="!capabilities().temperature">
         </div>
 
-        <div class="field" [class.opacity-50]="!capabilities()?.topP">
-            <div class="flex justify-between label-base"><label for="p-topp">Top-P</label><span class="mono text-text-main">{{ current.topP }}</span></div>
-            <input id="p-topp" type="range" class="range" min="0" max="1" step="0.05" [value]="current.topP"
-                (input)="onNumber('topP', $event)" [disabled]="!capabilities()?.topP">
+        <div class="field" [class.opacity-60]="!capabilities().topP">
+            <div class="flex items-center gap-1 label-base">
+                <label for="p-topp">Top-P</label>
+                <app-info-tip [text]="help.topP" label="Qué es top-P"></app-info-tip>
+                @if (!capabilities().topP) { <app-info-tip tone="warning" [text]="unsupported" label="Top-P no admitido"></app-info-tip> }
+                <span class="mono text-text-main ml-auto">{{ session().topP }}</span>
+            </div>
+            <input id="p-topp" type="range" class="range" min="0" max="1" step="0.05" [value]="session().topP"
+                (input)="onNumber('topP', $event)" [disabled]="!capabilities().topP">
         </div>
 
-        <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-1">
             <label class="label-base" for="p-max">{{ tokenLabel() }}</label>
-            <input id="p-max" type="number" min="1" step="256" [value]="current.maxTokens" (input)="onNumber('maxTokens', $event)"
-                class="input-base mono text-xs text-right w-24 py-1" [disabled]="capabilities()?.tokenLimit === 'none'">
+            <app-info-tip [text]="help.maxTokens" label="Qué es max tokens"></app-info-tip>
+            <input id="p-max" type="number" min="1" step="256" [value]="session().maxTokens" (input)="onNumber('maxTokens', $event)"
+                class="input-base mono text-xs text-right w-24 py-1 ml-auto" [disabled]="capabilities().tokenLimit === 'none'">
         </div>
 
-        @if (capabilities()?.reasoning) {
+        @if (capabilities().reasoning) {
         <div class="field">
-            <label class="label-base" for="p-effort">Esfuerzo de razonamiento</label>
+            <div class="flex items-center gap-1">
+                <label class="label-base" for="p-effort">Esfuerzo de razonamiento</label>
+                <app-info-tip [text]="help.reasoningEffort" label="Qué es el esfuerzo de razonamiento"></app-info-tip>
+            </div>
             <select id="p-effort" class="input-base cursor-pointer" (change)="onEffort($event)">
-                <option value="" [selected]="!current.reasoningEffort">Automático (lo decide el proveedor)</option>
-                <option value="low" [selected]="current.reasoningEffort === 'low'">Bajo</option>
-                <option value="medium" [selected]="current.reasoningEffort === 'medium'">Medio</option>
-                <option value="high" [selected]="current.reasoningEffort === 'high'">Alto</option>
+                <option value="" [selected]="!session().reasoningEffort">Automático (lo decide el proveedor)</option>
+                <option value="low" [selected]="session().reasoningEffort === 'low'">Bajo</option>
+                <option value="medium" [selected]="session().reasoningEffort === 'medium'">Medio</option>
+                <option value="high" [selected]="session().reasoningEffort === 'high'">Alto</option>
             </select>
         </div>
         }
 
-        <label class="row-toggle" [class.opacity-50]="!capabilities()?.jsonMode">
-            <span class="label-base">Respuesta JSON</span>
-            <app-toggle [checked]="current.jsonMode" [disabled]="!capabilities()?.jsonMode" (checkedChange)="update('jsonMode', $event)"></app-toggle>
+        <label class="row-toggle" [class.opacity-60]="!capabilities().jsonMode">
+            <span class="label-base flex items-center gap-1">
+                Respuesta JSON
+                <app-info-tip [text]="help.jsonMode" label="Qué es respuesta JSON"></app-info-tip>
+                @if (!capabilities().jsonMode) { <app-info-tip tone="warning" [text]="unsupported" label="JSON no admitido"></app-info-tip> }
+            </span>
+            <app-toggle [checked]="session().jsonMode" [disabled]="!capabilities().jsonMode" (checkedChange)="update('jsonMode', $event)"></app-toggle>
         </label>
 
         <div class="field">
-            <label class="label-base" for="p-system">System prompt</label>
-            <textarea id="p-system" [value]="current.systemPrompt" (input)="onSystemPrompt($event)" rows="4"
-                class="input-base resize-y min-h-20 max-h-[40vh] text-[13px]" [disabled]="!capabilities()?.systemPrompt"></textarea>
+            <div class="flex items-center gap-1">
+                <label class="label-base" for="p-system">System prompt</label>
+                <app-info-tip [text]="help.systemPrompt" label="Qué es el system prompt"></app-info-tip>
+                @if (!capabilities().systemPrompt) { <app-info-tip tone="warning" [text]="unsupported" label="System prompt no admitido"></app-info-tip> }
+            </div>
+            <textarea id="p-system" [value]="session().systemPrompt" (input)="onSystemPrompt($event)" rows="4"
+                class="input-base resize-y min-h-20 max-h-[40vh]" [disabled]="!capabilities().systemPrompt"></textarea>
         </div>
     </div>
     }
 </div>
-}

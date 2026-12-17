@@ -31,7 +31,7 @@ export class ConfigStore {
             isCompareMode: merged.isCompareMode,
             includeReasoningExport: merged.includeReasoningExport,
             activeSessionId: merged.activeSessionId,
-            splitWidth: merged.splitWidth
+            splitWidth: Number.isFinite(merged.splitWidth) ? merged.splitWidth : DEFAULT_CONFIG.splitWidth
         });
     }
 

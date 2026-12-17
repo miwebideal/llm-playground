@@ -1,20 +1,31 @@
 <!-- src/app/features/playground/chat/chat-layout/chat-layout.component.html -->
 
-@if (columns().length > 1) {
+<!-- MOBILE TABS -->
+@if (split()) {
 <div class="lg:hidden segmented self-start mb-2" role="tablist">
     @for (session of columns(); track session.id; let i = $index) {
-    <button type="button" role="tab" [class.on]="activeMobileTab() === i" [attr.aria-selected]="activeMobileTab() === i"
-        (click)="activeMobileTab.set(i)">
-        <span class="w-2 h-2 rounded-sm" [style.background]="i === 0 ? 'var(--model-a)' : 'var(--model-b)'"></span>
+    <button type="button" role="tab" class="model-tab" [class.model-a]="i === 0" [class.model-b]="i === 1"
+        [class.on]="activeMobileTab() === i" [attr.aria-selected]="activeMobileTab() === i" (click)="activeMobileTab.set(i)">
+        <span class="w-2 h-2 rounded-sm bg-(--model)"></span>
         {{ label(i) }}
     </button>
     }
 </div>
 }
 
-<div class="flex-1 min-h-0 grid gap-3" [class.lg:grid-cols-2]="columns().length > 1">
+<!-- COLUMNS -->
+<div #grid class="flex-1 min-h-0 grid gap-3 lg:gap-0 lg:grid-cols-(--split-template)" [class.select-none]="dragging()"
+    [style.--split-template]="gridTemplate()">
     @for (session of columns(); track session.id; let i = $index) {
-    <app-chat-column class="min-h-0 min-w-0" [class.max-lg:hidden]="columns().length > 1 && activeMobileTab() !== i"
+    @if (i === 1) {
+    <div role="separator" tabindex="0" aria-orientation="vertical" aria-label="Ajustar ancho de las columnas"
+        [attr.aria-valuenow]="leftWidth()" aria-valuemin="25" aria-valuemax="75"
+        class="split-handle" [class.dragging]="dragging()" (pointerdown)="onDragStart($event)" (pointermove)="onDrag($event)"
+        (pointerup)="onDragEnd()" (pointercancel)="onDragEnd()" (keydown)="onHandleKeydown($event)" (dblclick)="resetWidth()">
+        <span></span>
+    </div>
+    }
+    <app-chat-column class="min-h-0 min-w-0" [class.max-lg:hidden]="split() && activeMobileTab() !== i"
         [session]="session" [index]="i"></app-chat-column>
     }
 </div>

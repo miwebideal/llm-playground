@@ -1,7 +1,7 @@
 // src/app/features/pages/keys.page.ts
 
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { LucideEye, LucideEyeOff, LucideLock, LucideRefreshCw, LucideTrash2 } from '@lucide/angular';
+import { LucideEye, LucideEyeOff, LucideLock, LucidePlus, LucideRefreshCw, LucideTrash2 } from '@lucide/angular';
 import { ProviderConfig, keySource } from '../../core/models';
 import { ModelDiscoveryService } from '../../core/services/model-discovery.service';
 import { ModalService } from '../../core/services/modal.service';
@@ -14,7 +14,7 @@ import { maskSecret } from '../../utils/format.utils';
 @Component({
     selector: 'app-keys-page',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [LucideTrash2, LucideRefreshCw, LucideEye, LucideEyeOff, LucideLock],
+    imports: [LucideTrash2, LucideRefreshCw, LucideEye, LucideEyeOff, LucideLock, LucidePlus],
     templateUrl: './keys.page.html',
     host: { class: 'page' }
 })

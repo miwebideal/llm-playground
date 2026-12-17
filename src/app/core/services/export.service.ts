@@ -174,6 +174,7 @@ export class ExportService {
         document.body.appendChild(link);
         link.click();
         link.remove();
-        URL.revokeObjectURL(url);
+        // Revocar en el mismo tick puede cortar la descarga en Firefox y Safari.
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 }

@@ -8,15 +8,33 @@ import {
     Message,
     MessageMetrics,
     FinishReason,
+    SESSION_IDS,
     isAppError,
     legacyError
 } from '../models';
 import { StorageService, STORAGE_KEYS } from '../services/storage.service';
 
 const DEFAULT_SESSIONS: ChatSession[] = [
-    { id: 'session-a', name: 'Modelo A', providerId: 'openai', model: DEFAULT_MODEL, messages: [], ...DEFAULT_SESSION_SETTINGS },
-    { id: 'session-b', name: 'Modelo B', providerId: 'openai', model: DEFAULT_MODEL, messages: [], ...DEFAULT_SESSION_SETTINGS }
+    { id: SESSION_IDS.single, name: 'Único', providerId: 'openai', model: '', messages: [], ...DEFAULT_SESSION_SETTINGS },
+    { id: SESSION_IDS.a, name: 'Modelo A', providerId: 'openai', model: DEFAULT_MODEL, messages: [], ...DEFAULT_SESSION_SETTINGS },
+    { id: SESSION_IDS.b, name: 'Modelo B', providerId: 'openai', model: DEFAULT_MODEL, messages: [], ...DEFAULT_SESSION_SETTINGS }
 ];
+
+/**
+ * Garantiza las tres ventanas fijas. Lo guardado antes de separar los modos
+ * eran dos sesiones por posición: pasan a ser A y B, y Único arranca vacío y sin modelo.
+ */
+export function normalizeSessions(saved: ChatSession[]): ChatSession[] {
+    const byId = new Map(saved.map(session => [session.id, session]));
+    const legacy = saved.filter(session => !Object.values<string>(SESSION_IDS).includes(session.id));
+    const pick = (id: string, fallbackIndex: number) =>
+        byId.get(id) ?? (legacy[fallbackIndex] ? { ...legacy[fallbackIndex], id } : undefined);
+
+    return DEFAULT_SESSIONS.map((base, index) => {
+        if (base.id === SESSION_IDS.single) return byId.get(base.id) ?? base;
+        return pick(base.id, index - 1) ?? base;
+    });
+}
 
 const IMAGE_DATA_URL = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 
@@ -110,7 +128,7 @@ export class SessionStore {
 
     constructor() {
         const saved = this.storage.load<ChatSession[]>(STORAGE_KEYS.sessions, isSessions);
-        this._sessions.set((saved ?? DEFAULT_SESSIONS).map(hydrateSession));
+        this._sessions.set(normalizeSessions(saved ?? DEFAULT_SESSIONS).map(hydrateSession));
         this.isLoaded.set(true);
     }
 

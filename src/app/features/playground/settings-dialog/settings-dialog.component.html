@@ -1,0 +1,66 @@
+<!-- src/app/features/playground/settings-dialog/settings-dialog.component.html -->
+
+<div class="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6">
+    <div class="absolute inset-0 bg-black/40 animate-fade-in" (click)="close()"></div>
+
+    <section role="dialog" aria-modal="true" aria-labelledby="settings-title"
+        class="relative w-full md:max-w-3xl max-h-[90dvh] md:max-h-none md:h-[min(85dvh,42rem)] flex flex-col card rounded-b-none md:rounded-b-2xl shadow-2xl animate-scale-in">
+
+        <!-- HEADER -->
+        <header class="flex flex-col gap-3 px-5 pt-4 pb-3 border-b border-border-base shrink-0">
+            <div class="flex items-center">
+                <h2 id="settings-title" class="dialog-title">{{ isCompare ? 'Configurar A y B' : 'Configurar' }}</h2>
+                <button #closeButton type="button" (click)="close()" class="btn-icon ml-auto" aria-label="Cerrar sin guardar"><svg lucideX class="w-4 h-4"></svg></button>
+            </div>
+
+            @if (drafts().length > 1) {
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+                <div class="segmented w-full md:w-auto md:min-w-96" role="tablist" aria-label="Ventana a configurar">
+                    @for (draft of drafts(); track draft.id; let i = $index) {
+                    <button type="button" role="tab" class="model-tab flex-1 justify-center min-w-0" [class.model-a]="i === 0" [class.model-b]="i === 1"
+                        [class.on]="active().id === draft.id" [attr.aria-selected]="active().id === draft.id" (click)="activeId.set(draft.id)">
+                        <span class="w-2 h-2 rounded-full shrink-0 bg-(--model)"></span>
+                        <span class="truncate">{{ tabLabel(draft, i) }}</span>
+                    </button>
+                    }
+                </div>
+                <label class="row-toggle md:ml-auto">
+                    <span class="label-base flex items-center gap-1">Sincronizar parámetros <app-info-tip [text]="help.syncParams" label="Qué es sincronizar parámetros"></app-info-tip></span>
+                    <app-toggle [checked]="syncParams()" (checkedChange)="syncParams.set($event)"></app-toggle>
+                </label>
+            </div>
+            }
+        </header>
+
+        <!-- BODY -->
+        @if (active(); as current) {
+        <div class="flex-1 min-h-0 overflow-y-auto px-5 py-5 grid gap-6 md:grid-cols-2">
+            <div class="flex flex-col gap-5">
+                <app-settings-connection [session]="current" [locked]="orchestrator.isLoading()" (changed)="onChange($event)"></app-settings-connection>
+
+                <div class="border-t border-border-base pt-4 flex flex-col gap-3">
+                    <span class="panel-title">Chat</span>
+                    <label class="row-toggle">
+                        <span class="label-base flex items-center gap-1">Streaming <app-info-tip [text]="help.streaming" label="Qué es streaming"></app-info-tip></span>
+                        <app-toggle [checked]="streamMode()" (checkedChange)="streamMode.set($event)"></app-toggle>
+                    </label>
+                    <label class="row-toggle">
+                        <span class="label-base flex items-center gap-1">Mandar historial <app-info-tip [text]="help.history" label="Qué es mandar historial"></app-info-tip></span>
+                        <app-toggle [checked]="includeHistory()" (checkedChange)="includeHistory.set($event)"></app-toggle>
+                    </label>
+                </div>
+            </div>
+
+            <div class="border-t md:border-t-0 md:border-l border-border-base pt-4 md:pt-0 md:pl-6">
+                <app-settings-params [session]="current" (changed)="onChange($event)"></app-settings-params>
+            </div>
+        </div>
+        }
+
+        <!-- FOOTER -->
+        <footer class="flex items-center justify-end gap-2 px-5 py-3 border-t border-border-base shrink-0">
+            <button type="button" class="btn btn-ghost" (click)="close()">Cancelar</button>
+            <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving()">Guardar</button>
+        </footer>
+    </section>
+</div>

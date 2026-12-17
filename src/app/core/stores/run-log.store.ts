@@ -65,7 +65,9 @@ export class RunLogStore {
         const groups = new Map<string, RunRecord[]>();
         for (const record of this._records()) {
             const key = `${record.provider}::${record.model}`;
-            groups.set(key, [...(groups.get(key) ?? []), record]);
+            const group = groups.get(key);
+            if (group) group.push(record);
+            else groups.set(key, [record]);
         }
         return [...groups.entries()].map(([key, list]) => ({
             key,

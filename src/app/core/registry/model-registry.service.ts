@@ -9,7 +9,7 @@ import {
     ModelStatus,
     TokenLimitPolicy
 } from '../models';
-import { MODEL_CATALOG, RETIRED_MODELS } from '../../constants/model-catalog.constants';
+import { MODEL_CATALOG, NEW_MODEL_DAYS, RETIRED_MODELS } from '../../constants/model-catalog.constants';
 import { StorageService, STORAGE_KEYS } from '../services/storage.service';
 
 export interface RemoteModelList {
@@ -145,6 +145,12 @@ export class ModelRegistryService {
             .sort((a, b) => total(a) - total(b))[0];
     }
 
+    isNew(model: Pick<ModelDefinition, 'addedAt'>, now = new Date()): boolean {
+        if (!model.addedAt) return false;
+        const days = (now.getTime() - new Date(model.addedAt).getTime()) / 86_400_000;
+        return days >= 0 && days <= NEW_MODEL_DAYS;
+    }
+
     /** Un ID fuera del catálogo se deja pasar: decide el proveedor. */
     acceptsImages(providerId: string, modelId: string): boolean {
         return this.find(providerId, modelId)?.capabilities.vision ?? true;
@@ -181,7 +187,8 @@ export class ModelRegistryService {
         return labels;
     }
 
-    private heuristicCapabilities(modelId: string): ModelCapabilities {        const lower = (modelId || '').toLowerCase();
+    private heuristicCapabilities(modelId: string): ModelCapabilities {
+        const lower = (modelId || '').toLowerCase();
         const completion = COMPLETION_PATTERNS.some(pattern => pattern.test(lower));
         return completion
             ? { ...FALLBACK_CAPS, tokenLimit: 'max_completion_tokens', temperature: false, topP: false, reasoning: true }

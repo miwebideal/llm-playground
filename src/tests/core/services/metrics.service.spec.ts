@@ -94,4 +94,33 @@ describe('MetricsService', () => {
         }))!;
         expect(service.winner(stats, { ...stats, sessionId: 'x', name: 'B' }, 'totalTime')).toBe('tie');
     });
+
+    describe('turns', () => {
+        const user = (id: string, content = 'pregunta'): Message => ({ id, role: 'user', content, timestamp: new Date() });
+        const reply = (id: string, totalTime: number, extra: Partial<Message> = {}) =>
+            assistant({ id, metrics: { ttft: 100, totalTime, tokensOut: 50 }, ...extra });
+
+        it('empareja por el id del mensaje del usuario y salta los turnos de una sola columna', () => {
+            const a = session({ id: 'a', messages: [user('u1', 'hola'), reply('a1', 900), user('u2'), reply('a2', 500)] });
+            const b = session({ id: 'b', messages: [user('u1', 'hola'), reply('b1', 1200), user('u3'), reply('b3', 100)] });
+
+            const turns = service.turns(a, b);
+            expect(turns.map(turn => turn.id)).toEqual(['u1']);
+            expect(turns[0].prompt).toBe('hola');
+            expect(service.turnWinner(turns[0], 'totalTime')).toBe('a');
+        });
+
+        it('no cuenta respuestas que siguen llegando', () => {
+            const a = session({ id: 'a', messages: [user('u1'), reply('a1', 900, { isStreaming: true })] });
+            const b = session({ id: 'b', messages: [user('u1'), reply('b1', 1200)] });
+            expect(service.turns(a, b)).toEqual([]);
+        });
+
+        it('una respuesta con error pierde aunque haya tardado menos', () => {
+            const error = { type: 'server' as const, message: 'falló', retryable: true };
+            const a = session({ id: 'a', messages: [user('u1'), reply('a1', 100, { error })] });
+            const b = session({ id: 'b', messages: [user('u1'), reply('b1', 1200)] });
+            expect(service.turnWinner(service.turns(a, b)[0], 'totalTime')).toBe('b');
+        });
+    });
 });

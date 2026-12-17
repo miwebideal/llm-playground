@@ -7,8 +7,9 @@
         @apply bg-surface border border-border-base rounded-2xl;
     }
 
+    /* Encabezado de sección dentro de una página o panel. */
     .panel-title {
-        @apply text-[13px] font-medium text-text-main;
+        @apply text-sm font-semibold text-text-main;
     }
 
     .page {
@@ -25,6 +26,36 @@
 
     .page-sub {
         @apply text-sm text-text-muted mt-1;
+    }
+
+    /* TIPOGRAFÍA: un rol, un tamaño. Lo que comparte jerarquía usa la misma clase. */
+    .dialog-title {
+        @apply text-base font-semibold tracking-tight text-text-main;
+    }
+
+    /* Nombre de un ítem de lista o tarjeta: modelo, proveedor, opción de ajustes. */
+    .item-title {
+        @apply text-sm font-medium text-text-main;
+    }
+
+    .item-sub {
+        @apply text-xs text-text-muted;
+    }
+
+    .empty-title {
+        @apply text-base font-medium text-text-main;
+    }
+
+    .body-text {
+        @apply text-sm text-text-main;
+    }
+
+    .hint {
+        @apply text-xs text-text-muted;
+    }
+
+    .meta-label {
+        @apply text-[11px] font-sans text-text-muted;
     }
 
     /* FORM */
@@ -166,6 +197,25 @@
         @apply opacity-50 cursor-not-allowed;
     }
 
+    /* AYUDA */
+    .info-tip-btn {
+        @apply inline-flex items-center justify-center w-5 h-5 -my-1 rounded-full text-text-muted/70 transition-colors cursor-help;
+    }
+
+    .info-tip-btn:hover,
+    .info-tip-btn[aria-expanded='true'] {
+        @apply text-text-main;
+    }
+
+    .info-tip-btn.info-tip-warning {
+        @apply text-warning-text;
+    }
+
+    .info-tip-bubble {
+        @apply fixed inset-auto m-0 overflow-visible border-0 z-110 w-60 px-3 py-2 rounded-lg shadow-lg text-xs font-normal normal-case tracking-normal text-left;
+        @apply bg-primary text-text-inverse;
+    }
+
     .pill {
         @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-surface-alt text-text-muted whitespace-nowrap;
     }
@@ -192,6 +242,41 @@
 
     .segmented>button.on {
         @apply bg-surface text-text-main shadow-sm;
+    }
+
+    /* IDENTIDAD DE COLUMNAS (A violeta, B coral) */
+    .model-a {
+        --model: var(--model-a);
+        --model-bg: var(--model-a-bg);
+        --model-text: var(--model-a-text);
+    }
+
+    .model-b {
+        --model: var(--model-b);
+        --model-bg: var(--model-b-bg);
+        --model-text: var(--model-b-text);
+    }
+
+    .segmented>button.model-tab.on {
+        @apply bg-(--model-bg) text-(--model-text) ring-1 ring-(--model);
+    }
+
+    .column-accent {
+        border-color: color-mix(in oklab, var(--model) 45%, transparent);
+    }
+
+    .split-handle {
+        @apply hidden lg:flex w-3 items-center justify-center cursor-col-resize touch-none rounded-full focus-visible:outline-none;
+    }
+
+    .split-handle>span {
+        @apply w-1 h-10 rounded-full bg-border-base transition-colors;
+    }
+
+    .split-handle:hover>span,
+    .split-handle:focus-visible>span,
+    .split-handle.dragging>span {
+        @apply bg-primary h-16;
     }
 
     /* Caja de mensaje: color del texto y del placeholder juntos acá, no como utilidades. */
@@ -240,6 +325,23 @@
 
     .bubble-ai {
         @apply w-full text-text-main;
+    }
+
+    .code-wrapper {
+        @apply relative my-4;
+    }
+
+    .code-wrapper > pre {
+        @apply my-0!;
+    }
+
+    .copy-btn {
+        @apply absolute right-2 top-2 z-10 flex items-center justify-center gap-1 w-22 px-2 py-1 rounded text-xs shadow-sm cursor-pointer transition-colors;
+        @apply bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white border border-gray-600;
+    }
+
+    .copy-btn[disabled] {
+        @apply text-emerald-400 cursor-default;
     }
 
     .table-base {

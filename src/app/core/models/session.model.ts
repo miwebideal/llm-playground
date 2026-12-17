@@ -34,6 +34,9 @@ export const DEFAULT_SESSION_SETTINGS = {
 /** El más barato de OpenAI en el catálogo. */
 export const DEFAULT_MODEL = 'gpt-6-luna';
 
+/** Cada modo tiene sus ventanas: Único usa la suya y Dividir usa A y B. */
+export const SESSION_IDS = { single: 'session-single', a: 'session-a', b: 'session-b' } as const;
+
 export function createSession(id: string, name: string, providerId = 'openai', model: string = DEFAULT_MODEL): ChatSession {
     return {
         id,

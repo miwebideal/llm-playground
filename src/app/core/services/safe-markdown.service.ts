@@ -44,7 +44,8 @@ export class SafeMarkdownService {
     private sanitizer = inject(DomSanitizer);
     private cache = new Map<string, string>();
 
-    parse(content: string): string {
+    /** `cache: false` para el texto parcial del streaming: cada versión es distinta y no se vuelve a pedir. */
+    parse(content: string, cache = true): string {
         if (!content) return '';
 
         const cached = this.cache.get(content);
@@ -58,7 +59,7 @@ export class SafeMarkdownService {
         }) as string;
 
         const safeHtml = this.sanitizer.sanitize(SecurityContext.HTML, rawHtml) || '';
-        this.remember(content, safeHtml);
+        if (cache) this.remember(content, safeHtml);
         return safeHtml;
     }
 
