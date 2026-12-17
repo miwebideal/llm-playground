@@ -28,11 +28,6 @@ export function modeSessions(sessions: ChatSession[], isCompareMode: boolean): C
         .filter((session): session is ChatSession => !!session);
 }
 
-/** Dónde cae una importación: una sesión va a Único; dos o más, a A y B. */
-export function importTargets(sessions: ChatSession[], count: number): ChatSession[] {
-    return modeSessions(sessions, count > 1);
-}
-
 /** Las ventanas del modo que pueden recibir un mensaje. En Dividir, si sólo una está lista, se manda a esa. */
 export function activeSessions(
     sessions: ChatSession[],

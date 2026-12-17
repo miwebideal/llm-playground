@@ -1,6 +1,7 @@
 // src/app/core/services/model-discovery.service.ts
 
 import { Injectable, inject, signal } from '@angular/core';
+import { CUSTOM_PROVIDER_ID } from '../../constants/providers.constants';
 import { ProviderConfig, keySource } from '../models';
 import { ModelRegistryService } from '../registry/model-registry.service';
 import { providerEndpoint, providerHeaders } from './provider-endpoint';
@@ -27,7 +28,10 @@ export class ModelDiscoveryService {
     private registry = inject(ModelRegistryService);
     readonly loading = signal<ReadonlySet<string>>(new Set());
 
-    /** Consulta /models. Devuelve la cantidad de modelos o lanza un Error legible. */
+    /**
+     * Consulta /models. Devuelve la cantidad de modelos o lanza un Error legible.
+     * Solo Personalizado guarda la lista (no tiene catálogo); en el resto sirve para probar la key.
+     */
     async refresh(provider: ProviderConfig): Promise<number> {
         if (keySource(provider) === 'none') throw new Error('Falta la key de este proveedor.');
         if (!provider.apiUrl) throw new Error('Falta la URL del proveedor.');
@@ -44,7 +48,7 @@ export class ModelDiscoveryService {
             }
             const ids = parseModelIds(await response.json());
             if (!ids.length) throw new Error('El proveedor no devolvió modelos de chat.');
-            this.registry.setRemote(provider.id, ids);
+            if (provider.id === CUSTOM_PROVIDER_ID) this.registry.setRemote(provider.id, ids);
             return ids.length;
         } finally {
             this.loading.update(set => {

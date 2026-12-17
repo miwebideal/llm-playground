@@ -10,6 +10,7 @@ import {
     TokenLimitPolicy
 } from '../models';
 import { MODEL_CATALOG, NEW_MODEL_DAYS, RETIRED_MODELS } from '../../constants/model-catalog.constants';
+import { CUSTOM_PROVIDER_ID } from '../../constants/providers.constants';
 import { StorageService, STORAGE_KEYS } from '../services/storage.service';
 
 export interface RemoteModelList {
@@ -48,8 +49,8 @@ export class ModelRegistryService {
     private readonly byProvider = new Map<string, ModelDefinition[]>();
     private storage = inject(StorageService);
 
-    /** Lo que cada proveedor devolvió en /models (si alguna vez se consultó). */
-    readonly remote = signal<RemoteLists>(this.storage.load<RemoteLists>(STORAGE_KEYS.remoteModels, isRemoteLists) ?? {});
+    /** Modelos que listó el servidor de Personalizado. Las listas viejas de otros proveedores se ignoran. */
+    readonly remote = signal<RemoteLists>(this.loadRemote());
 
     constructor() {
         for (const definition of MODEL_CATALOG) {
@@ -60,22 +61,12 @@ export class ModelRegistryService {
         }
     }
 
-    /**
-     * Modelos del proveedor. Si ya se consultó /models: los del catálogo que siguen
-     * disponibles + los descubiertos sin metadata. Los deprecados se ocultan salvo
-     * que se pidan explícitamente.
-     */
-    list(providerId: string, options: { includeDeprecated?: boolean } = {}): ModelDefinition[] {
+    /** Modelos del proveedor: los del catálogo y, en Personalizado, los que listó su servidor. */
+    list(providerId: string): ModelDefinition[] {
         const catalog = this.byProvider.get(providerId) ?? [];
-        const remote = this.remote()[providerId];
-        if (!remote) return catalog.map(model => ({ ...model, status: 'catalog' as ModelStatus }));
-
-        const live = new Set(remote.ids);
+        const fromCatalog = catalog.map(model => ({ ...model, status: 'catalog' as ModelStatus }));
         const known = new Set(catalog.map(model => model.id));
-        const fromCatalog = catalog
-            .map(model => ({ ...model, status: (live.has(model.id) ? 'available' : 'deprecated') as ModelStatus }))
-            .filter(model => options.includeDeprecated || model.status === 'available');
-        const discovered = remote.ids
+        const discovered = (this.remote()[providerId]?.ids ?? [])
             .filter(id => !known.has(id))
             .sort((a, b) => a.localeCompare(b))
             .map(id => ({ ...this.resolve({ providerId, model: id }), status: 'discovered' as ModelStatus }));
@@ -84,11 +75,7 @@ export class ModelRegistryService {
 
     /** Todos los modelos con metadata del catálogo, para la vista Modelos. */
     catalog(): ModelDefinition[] {
-        return MODEL_CATALOG.map(model => {
-            const remote = this.remote()[model.providerId];
-            const status: ModelStatus = !remote ? 'catalog' : remote.ids.includes(model.id) ? 'available' : 'deprecated';
-            return { ...model, status };
-        });
+        return MODEL_CATALOG;
     }
 
     setRemote(providerId: string, ids: string[]): void {
@@ -129,10 +116,6 @@ export class ModelRegistryService {
                 note: retired.note ?? 'El proveedor lo dio de baja.',
                 replacement: this.find(providerId, retired.replacement)
             };
-        }
-        const remote = this.remote()[providerId];
-        if (remote && this.find(providerId, modelId) && !remote.ids.includes(modelId)) {
-            return { note: 'No figura en la lista actual del proveedor.', replacement: this.cheapest(providerId) };
         }
         return null;
     }
@@ -193,6 +176,11 @@ export class ModelRegistryService {
         return completion
             ? { ...FALLBACK_CAPS, tokenLimit: 'max_completion_tokens', temperature: false, topP: false, reasoning: true }
             : { ...FALLBACK_CAPS };
+    }
+
+    private loadRemote(): RemoteLists {
+        const saved = this.storage.load<RemoteLists>(STORAGE_KEYS.remoteModels, isRemoteLists) ?? {};
+        return saved[CUSTOM_PROVIDER_ID] ? { [CUSTOM_PROVIDER_ID]: saved[CUSTOM_PROVIDER_ID] } : {};
     }
 
     private key(providerId: string, modelId: string): string {

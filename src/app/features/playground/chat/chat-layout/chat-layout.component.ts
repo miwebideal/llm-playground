@@ -34,7 +34,7 @@ export class ChatLayoutComponent {
     /** Ancho mientras se arrastra; se guarda en la config recién al soltar. */
     private readonly dragWidth = signal<number | null>(null);
 
-    /** En modo dividido mostramos siempre las dos columnas (aunque una falte configurar). */
+    /** En modo dividido se muestran siempre las dos columnas (aunque una falte configurar). */
     readonly columns = computed(() => modeSessions(this.sessionStore.sessions(), this.configStore.state().isCompareMode));
 
     readonly split = computed(() => this.columns().length > 1);

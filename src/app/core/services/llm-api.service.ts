@@ -113,7 +113,7 @@ export class LlmApiService {
                 providerMessage = parsed.error?.message || providerMessage;
                 code = parsed.error?.code;
             } catch {
-                // el cuerpo no era JSON: usamos el texto tal cual
+                // el cuerpo no era JSON: se usa el texto tal cual
             }
         }
 

@@ -4,19 +4,7 @@
     <app-settings-connection [session]="session()" [compact]="true" [locked]="orchestrator.isLoading()" [revision]="revision()"
         (changed)="apply($event)"></app-settings-connection>
 
-    @if (session().useParams) {
-    <div class="field" [class.opacity-60]="!temperatureSupported()">
-        <div class="flex items-center gap-1 label-base">
-            <label [for]="'quick-temp-' + session().id">Temperature</label>
-            <app-info-tip [text]="help.temperature" label="Qué es temperature"></app-info-tip>
-            <span class="mono text-text-main ml-auto">{{ session().temperature }}</span>
-        </div>
-        <input [id]="'quick-temp-' + session().id" type="range" class="range" min="0" max="2" step="0.1" [value]="session().temperature"
-            (change)="onTemperature($event)" [disabled]="!temperatureSupported()">
-    </div>
-    }
-
-    <button type="button" class="btn self-start" (click)="openFull.emit()">
-        <svg lucideSettings2 class="w-3.5 h-3.5"></svg> Configuración completa
+    <button type="button" class="btn btn-sm self-start" (click)="openFull.emit()">
+        <svg lucideSettings2 class="w-3.5 h-3.5 text-accent"></svg> Configuración completa
     </button>
 </div>
