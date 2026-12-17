@@ -2,6 +2,31 @@
 
 import { TestBed } from '@angular/core/testing';
 import { ModelRegistryService } from '../../../app/core/registry/model-registry.service';
+import { MODEL_CATALOG, RETIRED_MODELS } from '../../../app/constants/model-catalog.constants';
+
+describe('catálogo de modelos', () => {
+    const keys = MODEL_CATALOG.map(model => `${model.providerId}::${model.id}`);
+
+    it('no repite modelos por proveedor', () => {
+        expect(new Set(keys).size).toBe(keys.length);
+    });
+
+    it('los retirados no siguen en el catálogo y su reemplazo sí', () => {
+        for (const retired of RETIRED_MODELS) {
+            expect(keys).not.toContain(`${retired.providerId}::${retired.id}`);
+            expect(keys).toContain(`${retired.providerId}::${retired.replacement}`);
+        }
+    });
+
+    it('los precios son positivos y el cacheado no supera la entrada', () => {
+        for (const model of MODEL_CATALOG) {
+            if (!model.pricing) continue;
+            expect(model.pricing.input).toBeGreaterThan(0);
+            expect(model.pricing.output).toBeGreaterThan(0);
+            expect(model.pricing.cachedInput ?? 0).toBeLessThanOrEqual(model.pricing.input);
+        }
+    });
+});
 
 describe('ModelRegistryService', () => {
     let service: ModelRegistryService;
