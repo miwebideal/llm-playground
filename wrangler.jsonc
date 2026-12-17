@@ -2,6 +2,10 @@
 
 {
 	"name": "llm-playground",
-	"pages_build_output_dir": "./dist/llm-playground/browser",
-	"compatibility_date": "2026-12-16"
+	"compatibility_date": "2026-12-16",
+	"workers_dev": false,
+	"assets": {
+		"directory": "./dist/llm-playground/browser",
+		"not_found_handling": "single-page-application"
+	}
 }
