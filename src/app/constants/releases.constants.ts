@@ -10,6 +10,14 @@ export interface Release {
 /** La primera es la actual. Al publicar algo nuevo se agrega arriba y se sube la versión en package.json. */
 export const RELEASES: Release[] = [
     {
+        version: '1.1.2',
+        date: '2026-12-24',
+        items: [
+            '12 modelos sumados, entre ellos MiniMax M4 en Fireworks, Claude Opus 5.6 y Sonnet 5.6, Gemini Helium, Mistral 5 y Muse Ember 1.1.',
+            'Precios revisados contra cada proveedor el 24/12: bajaron DeepSeek V4.1 Flash y GLM 5.3 en DeepInfra.'
+        ]
+    },
+    {
         version: '1.1.1',
         date: '2026-12-17',
         items: [

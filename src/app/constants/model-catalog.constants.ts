@@ -29,14 +29,17 @@ const COMPLETION = caps({
 });
 /** Razonadores que usan `max_tokens` pero no aceptan `temperature` ni `top_p` (vía OpenRouter). */
 const NO_SAMPLING = caps({ temperature: false, topP: false, reasoning: true });
+/** Razonadores que aceptan `top_p` pero no `temperature`. */
+const NO_TEMPERATURE = caps({ temperature: false, reasoning: true });
 
 /** Última revisión de precios y modelos contra los proveedores. */
-export const VERIFIED_AT = '2026-12-16';
+export const VERIFIED_AT = '2026-12-24';
 
 /** Días que un modelo recién sumado lleva la etiqueta "nuevo". */
 export const NEW_MODEL_DAYS = 30;
 
 const NEW_DEC_16 = '2026-12-16';
+const NEW_DEC_24 = '2026-12-24';
 
 /** `cachedInput`: precio de los tokens de entrada que el proveedor sirve desde caché. */
 function price(input: number, output: number, cachedInput?: number): ModelPricing {
@@ -96,7 +99,7 @@ export const RETIRED_MODELS: RetiredModel[] = [
     { providerId: 'fireworks', id: FW + 'gpt-oss-120b', replacement: FW + 'glm-5p3-flash', note: 'Se sacó del catálogo: GLM 5.3 Flash lo reemplaza.' },
     { providerId: 'fireworks', id: FW + 'qwen3p7-plus', replacement: FW + 'qwen4-max' },
     { providerId: 'together', id: 'openai/gpt-oss-120b', replacement: 'zai-org/GLM-5.3-Flash', note: 'Together lo retira el 2026-12-09.' },
-    { providerId: 'together', id: 'Qwen/Qwen4-Max', replacement: 'zai-org/GLM-5.3', note: 'Together lo retira el 2026-12-18.' }
+    { providerId: 'together', id: 'Qwen/Qwen4-Max', replacement: 'zai-org/GLM-5.3', note: 'Together lo retira el 2027-01-04.' }
 ];
 
 export const MODEL_CATALOG: ModelDefinition[] = [
@@ -119,24 +122,25 @@ export const MODEL_CATALOG: ModelDefinition[] = [
     model('openai', 'gpt-4o-mini', 'GPT-4o Mini', FULL, { pricing: [0.15, 0.6, 0.075], legacy: true, vision: true }),
 
     // DEEPINFRA
-    model('deepinfra', 'deepseek-ai/DeepSeek-V4.1-Flash-1214', 'DeepSeek V4.1 Flash 1214', REASONING, { pricing: [0.2, 0.6, 0.006], contextWindow: 1_048_576, vision: true, added: NEW_DEC_16 }),
-    model('deepinfra', 'deepseek-ai/DeepSeek-V4.1-Flash-1017', 'DeepSeek V4.1 Flash 1017', REASONING, { pricing: [0.2, 0.6, 0.006], contextWindow: 1_048_576, vision: true }),
-    model('deepinfra', 'deepseek-ai/DeepSeek-V4.1-Flash', 'DeepSeek V4.1 Flash', REASONING, { pricing: [0.2, 0.6, 0.006], contextWindow: 1_048_576, vision: true }),
+    model('deepinfra', 'deepseek-ai/DeepSeek-V4.1-Flash-1214', 'DeepSeek V4.1 Flash 1214', REASONING, { pricing: [0.098, 0.294, 0.0029], contextWindow: 1_048_576, vision: true, added: NEW_DEC_16 }),
+    model('deepinfra', 'deepseek-ai/DeepSeek-V4.1-Flash-1017', 'DeepSeek V4.1 Flash 1017', REASONING, { pricing: [0.098, 0.294, 0.0029], contextWindow: 1_048_576, vision: true }),
+    model('deepinfra', 'deepseek-ai/DeepSeek-V4.1-Flash', 'DeepSeek V4.1 Flash', REASONING, { pricing: [0.14, 0.42, 0.0042], contextWindow: 1_048_576, vision: true }),
     model('deepinfra', 'deepseek-ai/DeepSeek-V4-Pro', 'DeepSeek V4 Pro', REASONING, { pricing: [1.3, 2.6, 0.1], contextWindow: 1_048_576 }),
-    model('deepinfra', 'zai-org/GLM-5.3', 'GLM 5.3', REASONING, { pricing: [0.9, 4, 0.2], contextWindow: 1_048_576 }),
+    model('deepinfra', 'zai-org/GLM-5.3', 'GLM 5.3', REASONING, { pricing: [0.5625, 2.5, 0.125], contextWindow: 1_048_576 }),
     model('deepinfra', 'zai-org/GLM-5.3-Flash', 'GLM 5.3 Flash', REASONING, { pricing: [0.15, 0.5, 0.03], contextWindow: 1_048_576, vision: true }),
     model('deepinfra', 'Qwen/Qwen4-Max', 'Qwen 4 Max', REASONING, { pricing: [1.413, 4.24, 0.071], contextWindow: 1_000_000, vision: true }),
     model('deepinfra', 'Qwen/Qwen4-35B-A3B', 'Qwen 4 (35B)', REASONING, { pricing: [0.06, 0.36, 0.003], contextWindow: 1_048_576, vision: true, added: NEW_DEC_16 }),
-    model('deepinfra', 'Qwen/Qwen3.8-27B', 'Qwen 3.8 (27B)', REASONING, { pricing: [0.2, 2.5, 0.05], contextWindow: 262_144, vision: true }),
+    model('deepinfra', 'Qwen/Qwen3.8-27B', 'Qwen 3.8 (27B)', REASONING, { pricing: [0.15, 1.875, 0.0375], contextWindow: 262_144, vision: true }),
     model('deepinfra', 'moonshotai/Kimi-K3.1-Pro', 'Kimi K3.1 Pro', REASONING, { pricing: [2, 10, 0.2], contextWindow: 1_048_576, vision: true }),
     model('deepinfra', 'moonshotai/Kimi-K3', 'Kimi K3', REASONING, { pricing: [2.85, 14.25, 0.285], contextWindow: 1_048_576, vision: true }),
     model('deepinfra', 'tencent/Hy4', 'Tencent Hy4', REASONING, { pricing: [0.834, 2.501, 0.042], contextWindow: 1_048_576, vision: true }),
-    model('deepinfra', 'XiaomiMiMo/MiMo-V2.6-Pro', 'MiMo V2.6 Pro', REASONING, { pricing: [0.43, 0.87, 0.0036], contextWindow: 1_048_576, vision: true }),
+    model('deepinfra', 'XiaomiMiMo/MiMo-V2.6-Pro', 'MiMo V2.6 Pro', REASONING, { pricing: [0.387, 0.783, 0.0032], contextWindow: 1_048_576, vision: true }),
     model('deepinfra', 'openai/gpt-oss-120b', 'GPT-OSS (120B)', REASONING, { pricing: [0.037, 0.17, 0.0185], contextWindow: 131_072 }),
     model('deepinfra', 'nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B', 'Nemotron 3 Ultra (550B)', REASONING, { pricing: [0.5, 2.2, 0.1], contextWindow: 262_144 }),
     model('deepinfra', 'Qwen/Qwen3.6-35B-A3B', 'Qwen 3.6 (35B)', REASONING, { pricing: [0.1, 0.95, 0.1], contextWindow: 262_144, vision: true }),
     model('deepinfra', 'Qwen/Qwen3.5-397B-A17B', 'Qwen 3.5 (397B)', REASONING, { pricing: [0.45, 3, 0.22], contextWindow: 262_144, vision: true }),
     model('deepinfra', 'deepseek-ai/DeepSeek-V3.2', 'DeepSeek V3.2', FULL, { pricing: [0.26, 0.38, 0.13], contextWindow: 163_840 }),
+    model('deepinfra', 'meta-models/Muse-Glimmer-1.5-30B', 'Muse Glimmer 1.5 (30B)', REASONING, { pricing: [0.3, 1.2, 0.04], contextWindow: 1_048_576, vision: true, added: NEW_DEC_24 }),
     model('deepinfra', 'google/gemma-4-31B-it', 'Gemma 4 (31B)', FULL, { pricing: [0.2, 0.4], contextWindow: 262_144, vision: true }),
     model('deepinfra', 'google/gemma-4-26B-A4B-it', 'Gemma 4 (26B)', FULL, { pricing: [0.07, 0.34], contextWindow: 262_144, vision: true }),
 
@@ -156,6 +160,7 @@ export const MODEL_CATALOG: ModelDefinition[] = [
     model('fireworks', 'accounts/fireworks/models/kimi-k3p1-pro', 'Kimi K3.1 Pro', REASONING, { pricing: [2, 10, 0.2], contextWindow: 1_048_576, vision: true }),
     model('fireworks', 'accounts/fireworks/models/kimi-k3', 'Kimi K3', REASONING, { pricing: [3, 15, 0.3], contextWindow: 1_048_576, vision: true }),
     model('fireworks', 'accounts/fireworks/models/muse-spark-open', 'Muse Spark Open', REASONING, { pricing: [1.25, 4.25, 0.15], contextWindow: 1_048_576, vision: true }),
+    model('fireworks', 'accounts/fireworks/models/minimax-m4', 'MiniMax M4', REASONING, { pricing: [0.8, 3.1, 0.05], contextWindow: 1_048_576, vision: true, added: NEW_DEC_24 }),
     model('fireworks', 'accounts/fireworks/models/minimax-m3p1-flash', 'MiniMax M3.1 Flash', REASONING, { pricing: [0.15, 0.6, 0.015], contextWindow: 1_048_576, vision: true, added: NEW_DEC_16 }),
     model('fireworks', 'accounts/fireworks/models/minimax-m3', 'MiniMax M3', REASONING, { pricing: [0.3, 1.2, 0.06], contextWindow: 524_288 }),
     model('fireworks', 'accounts/fireworks/models/hy4-flash', 'Hy4 Flash', REASONING, { pricing: [0.07, 0.281, 0.003], contextWindow: 524_288, vision: true }),
@@ -163,6 +168,7 @@ export const MODEL_CATALOG: ModelDefinition[] = [
     // GEMINI (endpoint compatible con OpenAI). Los IDs exactos se confirman con /models.
     model('gemini', 'gemini-4-carbon', 'Gemini 4 Carbon', REASONING, { pricing: [4, 20, 0.2], contextWindow: 1_048_576, vision: true }),
     model('gemini', 'gemini-4-neon', 'Gemini 4 Neon', REASONING, { pricing: [3, 15, 0.15], contextWindow: 1_048_576, vision: true }),
+    model('gemini', 'gemini-helium', 'Gemini Helium', REASONING, { pricing: [1.5, 7.5, 0.075], contextWindow: 1_048_576, maxOutput: 65_536, vision: true, added: NEW_DEC_24 }),
     model('gemini', 'gemini-4-hydrogen', 'Gemini 4 Hydrogen', REASONING, { pricing: [1.5, 7.5, 0.075], contextWindow: 1_048_576, vision: true }),
     // Precio promocional hasta el 2026-12-31; desde 2027 pasa a 1.5 / 7.5.
     model('gemini', 'gemini-3.8-flash', 'Gemini 3.8 Flash', FULL, { pricing: [0.75, 3.75, 0.075], contextWindow: 1_048_576, vision: true }),
@@ -172,6 +178,8 @@ export const MODEL_CATALOG: ModelDefinition[] = [
 
     // OPENROUTER
     model('openrouter', 'anthropic/claude-fable-5.2', 'Claude Fable 5.2', NO_SAMPLING, { pricing: [8, 40, 0.2], contextWindow: 1_000_000, vision: true }),
+    model('openrouter', 'anthropic/claude-opus-5.6', 'Claude Opus 5.6', NO_SAMPLING, { pricing: [4, 20, 0.2], contextWindow: 1_000_000, maxOutput: 128_000, vision: true, added: NEW_DEC_24 }),
+    model('openrouter', 'anthropic/claude-sonnet-5.6', 'Claude Sonnet 5.6', NO_SAMPLING, { pricing: [2, 10, 0.1], contextWindow: 1_000_000, maxOutput: 128_000, vision: true, added: NEW_DEC_24 }),
     model('openrouter', 'anthropic/claude-opus-5.5', 'Claude Opus 5.5', NO_SAMPLING, { pricing: [4, 20, 0.2], contextWindow: 1_000_000, vision: true }),
     model('openrouter', 'anthropic/claude-sonnet-5.5', 'Claude Sonnet 5.5', NO_SAMPLING, { pricing: [2, 10, 0.1], contextWindow: 1_000_000, vision: true }),
     model('openrouter', 'anthropic/claude-haiku-5.5', 'Claude Haiku 5.5', NO_SAMPLING, { pricing: [0.1, 0.5, 0.01], contextWindow: 1_000_000, vision: true }),
@@ -180,13 +188,20 @@ export const MODEL_CATALOG: ModelDefinition[] = [
     model('openrouter', 'openai/gpt-6.3-astra', 'GPT-6.3 Astra', NO_SAMPLING, { pricing: [8, 40, 0.4], contextWindow: 1_050_000, vision: true, added: NEW_DEC_16 }),
     model('openrouter', 'openai/gpt-6.2-sol', 'GPT-6.2 Sol', NO_SAMPLING, { pricing: [2, 10, 0.1], contextWindow: 1_050_000, vision: true }),
     model('openrouter', 'google/gemini-4-carbon', 'Gemini 4 Carbon', REASONING, { pricing: [4, 20, 0.2], contextWindow: 1_048_576, vision: true }),
+    model('openrouter', 'google/gemini-helium', 'Gemini Helium', REASONING, { pricing: [1.5, 7.5, 0.075], contextWindow: 1_048_576, maxOutput: 65_536, vision: true, added: NEW_DEC_24 }),
     model('openrouter', 'x-ai/grok-4.7', 'Grok 4.7', REASONING, { pricing: [2, 6, 0.5], contextWindow: 500_000, vision: true, added: NEW_DEC_16 }),
     model('openrouter', 'z-ai/glm-5.4', 'GLM 5.4', REASONING, { pricing: [1.4, 4.4, 0.26], contextWindow: 1_048_576, vision: true }),
     model('openrouter', 'minimax/minimax-m4', 'MiniMax M4', REASONING, { pricing: [0.8, 3.1, 0.05], contextWindow: 1_000_000, vision: true }),
+    model('openrouter', 'meta/muse-glimmer-1.5', 'Muse Glimmer 1.5', REASONING, { pricing: [0.3, 1.2, 0.04], contextWindow: 1_048_576, maxOutput: 943_718, vision: true, added: NEW_DEC_24 }),
+    model('openrouter', 'meta/muse-ember-1.1', 'Muse Ember 1.1', REASONING, { pricing: [0.07, 0.35, 0.002], contextWindow: 1_048_576, maxOutput: 943_718, vision: true, added: NEW_DEC_24 }),
     model('openrouter', 'meta/muse-ember', 'Muse Ember', REASONING, { pricing: [0.1, 0.5, 0.004], contextWindow: 1_048_576, maxOutput: 524_288, vision: true, added: NEW_DEC_16 }),
-    model('openrouter', 'deepseek/deepseek-v4.1-flash-1214', 'DeepSeek V4.1 Flash 1214', REASONING, { pricing: [0.3, 1.2, 0.006], contextWindow: 1_048_576, vision: true, added: NEW_DEC_16 }),
-    model('openrouter', 'deepseek/deepseek-v4.1-flash-1017', 'DeepSeek V4.1 Flash 1017', REASONING, { pricing: [0.045, 0.25, 0.0025], contextWindow: 1_048_576, vision: true }),
-    model('openrouter', 'qwen/qwen4-35b-a3b', 'Qwen 4 (35B)', REASONING, { pricing: [0.024, 0.144, 0.0012], contextWindow: 1_048_576, vision: true, added: NEW_DEC_16 }),
+    model('openrouter', 'deepseek/deepseek-v4.1-flash-1214', 'DeepSeek V4.1 Flash 1214', REASONING, { pricing: [0.02, 0.1, 0.018], contextWindow: 1_048_576, vision: true, added: NEW_DEC_16 }),
+    model('openrouter', 'deepseek/deepseek-v4.1-flash-1017', 'DeepSeek V4.1 Flash 1017', REASONING, { pricing: [0.098, 0.294, 0.0029], contextWindow: 1_048_576, vision: true }),
+    model('openrouter', 'tencent/hy4.1-flash', 'Hy4.1 Flash', REASONING, { pricing: [0.035, 0.1405, 0.0015], contextWindow: 1_048_576, maxOutput: 65_536, vision: true, added: NEW_DEC_24 }),
+    model('openrouter', 'mistralai/mistral-5-flash', 'Mistral 5 Flash', NO_TEMPERATURE, { pricing: [0.084, 0.24, 0.01], contextWindow: 1_048_576, maxOutput: 262_144, vision: true, added: NEW_DEC_24 }),
+    model('openrouter', 'mistralai/mistral-5-nano', 'Mistral 5 Nano', NO_TEMPERATURE, { pricing: [0.042, 0.12, 0.005], contextWindow: 1_048_576, maxOutput: 262_144, vision: true, added: NEW_DEC_24 }),
+    model('openrouter', 'qwen/qwen4-35b-a3b', 'Qwen 4 (35B)', REASONING, { pricing: [0.02, 0.15], contextWindow: 1_048_576, vision: true, added: NEW_DEC_16 }),
+    model('openrouter', 'prime-intellect/intellect-4', 'INTELLECT-4', REASONING, { pricing: [0.1, 0.4, 0.01], contextWindow: 1_048_576, maxOutput: 131_072, added: NEW_DEC_24 }),
     model('openrouter', 'openai/gpt-oss-120b', 'GPT-OSS (120B)', REASONING, { pricing: [0.09, 0.36], contextWindow: 131_072 }),
 
     // TOGETHER AI
